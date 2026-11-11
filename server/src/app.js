@@ -7,6 +7,7 @@ const { config: defaultConfig } = require('./config/env');
 const { buildContainer } = require('./container');
 const { createAuthRouter } = require('./routes/authRoutes');
 const { createCourseRouter } = require('./routes/courseRoutes');
+const { createTaskRouter } = require('./routes/taskRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 /**
@@ -53,6 +54,7 @@ function createApp({ config = defaultConfig, repositories }) {
     createAuthRouter({ controller: controllers.auth, authenticate, enableRateLimit: !isTest })
   );
   app.use('/api/courses', createCourseRouter({ controller: controllers.courses, authenticate }));
+  app.use('/api/tasks', createTaskRouter({ controller: controllers.tasks, authenticate }));
 
   // --- Error handling (must be registered last) ---
   app.use(notFoundHandler);
