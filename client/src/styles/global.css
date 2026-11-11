@@ -76,7 +76,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.015em;
   margin: 0;
@@ -269,6 +269,9 @@ textarea {
   background: var(--paper-raised);
   transition: border-color 0.15s ease;
 }
+.input[type='datetime-local'] {
+  height: 44px;
+}
 .textarea {
   min-height: 84px;
   resize: vertical;
@@ -295,6 +298,7 @@ textarea {
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
   gap: 14px;
 }
 @media (max-width: 520px) {
