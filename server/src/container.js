@@ -10,8 +10,10 @@ const { EventBus } = require('./utils/EventBus');
 const { createTokenService } = require('./services/tokenService');
 const { createAuthService } = require('./services/authService');
 const { createCourseService } = require('./services/courseService');
+const { createTaskService } = require('./services/taskService');
 const { createAuthController } = require('./controllers/authController');
 const { createCourseController } = require('./controllers/courseController');
+const { createTaskController } = require('./controllers/taskController');
 const { createAuthenticate } = require('./middleware/authenticate');
 
 function buildContainer({ config, repositories }) {
@@ -28,11 +30,17 @@ function buildContainer({ config, repositories }) {
       courseRepository: repositories.courseRepository,
       eventBus,
     }),
+    tasks: createTaskService({
+      taskRepository: repositories.taskRepository,
+      courseRepository: repositories.courseRepository,
+      eventBus,
+    }),
   };
 
   const controllers = {
     auth: createAuthController(services.auth),
     courses: createCourseController(services.courses),
+    tasks: createTaskController(services.tasks),
   };
 
   return {

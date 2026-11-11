@@ -2,12 +2,14 @@ const { MongooseRepository } = require('./MongooseRepository');
 const { InMemoryRepository } = require('./InMemoryRepository');
 const User = require('../models/User');
 const Course = require('../models/Course');
+const Task = require('../models/Task');
 
 /** Production repositories, backed by MongoDB through Mongoose. */
 function createMongooseRepositories() {
   return {
     userRepository: new MongooseRepository(User),
     courseRepository: new MongooseRepository(Course),
+    taskRepository: new MongooseRepository(Task),
   };
 }
 
@@ -19,6 +21,9 @@ function createInMemoryRepositories() {
       uniqueFields: ['email'],
     }),
     courseRepository: new InMemoryRepository({ defaults: { deletedAt: null } }),
+    taskRepository: new InMemoryRepository({
+      defaults: { priority: 'medium', notes: '', completed: false, completedAt: null, deletedAt: null },
+    }),
   };
 }
 
