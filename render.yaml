@@ -1,0 +1,24 @@
+# Render Blueprint — deploys the Express API from the /server folder.
+# Render → New → Blueprint → select this repo. Secrets marked `sync: false`
+# are entered in the Render dashboard, never committed (NFR-2).
+services:
+  - type: web
+    name: studysync-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGIN
+        sync: false
