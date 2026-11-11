@@ -25,6 +25,11 @@ export default [
     },
   },
   {
+    // Context modules export a Provider component and its hook together by design
+    files: ['src/context/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['**/*.test.{js,jsx}', 'src/test/**'],
     languageOptions: { globals: { ...globals.vitest } },
   },
