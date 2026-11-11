@@ -7,6 +7,8 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
+import CoursesPage from './pages/CoursesPage';
+import TasksPage from './pages/TasksPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 /**
@@ -31,6 +33,8 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/courses" element={<CoursesPage />} />
+              <Route path="/tasks" element={<TasksPage />} />
             </Route>
           </Route>
 
