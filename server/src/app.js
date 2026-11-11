@@ -4,6 +4,8 @@ const cors = require('cors');
 const morgan = require('morgan');
 
 const { config: defaultConfig } = require('./config/env');
+const { buildContainer } = require('./container');
+const { createAuthRouter } = require('./routes/authRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 /**
@@ -15,8 +17,15 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
  * suite passes in-memory repositories, so API tests run in milliseconds with
  * no database.
  */
-function createApp({ config = defaultConfig } = {}) {
+function createApp({ config = defaultConfig, repositories }) {
+  if (!repositories) throw new Error('createApp requires repositories');
+
   const app = express();
+  const { controllers, authenticate } = buildContainer({ config, repositories });
+  const isTest = config.env === 'test';
+
+  // Render/Vercel sit behind a proxy; needed for correct client IPs in rate limiting
+  app.set('trust proxy', 1);
 
   // --- Security & parsing middleware (NFR-2) ---
   app.use(helmet());
@@ -36,6 +45,12 @@ function createApp({ config = defaultConfig } = {}) {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'studysync-api', time: new Date().toISOString() });
   });
+
+  // --- Feature routes ---
+  app.use(
+    '/api/auth',
+    createAuthRouter({ controller: controllers.auth, authenticate, enableRateLimit: !isTest })
+  );
 
   // --- Error handling (must be registered last) ---
   app.use(notFoundHandler);

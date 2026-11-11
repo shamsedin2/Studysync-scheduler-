@@ -11,7 +11,10 @@ module.exports = [
       globals: { ...globals.node, ...globals.jest },
     },
     rules: {
-      'no-unused-vars': ['error', { argsIgnorePattern: '^_|next' }],
+      'no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_|next', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
       'prefer-const': 'error',
       eqeqeq: ['error', 'always', { null: 'ignore' }],
     },

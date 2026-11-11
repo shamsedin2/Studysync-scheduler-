@@ -5,13 +5,14 @@
 const { config, assertProductionConfig } = require('./config/env');
 const { connectDatabase } = require('./config/db');
 const { createApp } = require('./app');
+const { createMongooseRepositories } = require('./repositories');
 
 async function start() {
   try {
     assertProductionConfig(config);
     await connectDatabase(config.mongoUri);
 
-    const app = createApp({ config });
+    const app = createApp({ config, repositories: createMongooseRepositories() });
     app.listen(config.port, () => {
       console.log(`StudySync API listening on port ${config.port} (${config.env})`);
     });

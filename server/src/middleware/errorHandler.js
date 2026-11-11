@@ -12,7 +12,6 @@ function notFoundHandler(req, _res, next) {
  * Unexpected errors are logged and hidden behind a generic message so that
  * stack traces and internals never leak to the client (NFR-2).
  */
-// eslint-disable-next-line no-unused-vars
 function errorHandler(err, _req, res, _next) {
   let error = err;
 
