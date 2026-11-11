@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const { config: defaultConfig } = require('./config/env');
 const { buildContainer } = require('./container');
 const { createAuthRouter } = require('./routes/authRoutes');
+const { createCourseRouter } = require('./routes/courseRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 /**
@@ -51,6 +52,7 @@ function createApp({ config = defaultConfig, repositories }) {
     '/api/auth',
     createAuthRouter({ controller: controllers.auth, authenticate, enableRateLimit: !isTest })
   );
+  app.use('/api/courses', createCourseRouter({ controller: controllers.courses, authenticate }));
 
   // --- Error handling (must be registered last) ---
   app.use(notFoundHandler);

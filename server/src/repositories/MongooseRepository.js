@@ -24,6 +24,18 @@ function toEntity(doc) {
 }
 
 /**
+ * Services filter by `id` (storage-agnostic); MongoDB calls it `_id`.
+ * Returns null when an id is not a valid ObjectId, meaning "matches nothing",
+ * so a malformed id yields a clean 404 instead of a database CastError.
+ */
+function toMongoFilter(filter = {}) {
+  if (!('id' in filter)) return filter;
+  const { id, ...rest } = filter;
+  if (!mongoose.isValidObjectId(id)) return null;
+  return { ...rest, _id: id };
+}
+
+/**
  * Design pattern: **Repository**.
  *
  * A repository hides *how* data is stored behind a small, storage-agnostic
@@ -51,29 +63,39 @@ class MongooseRepository {
   }
 
   async findOne(filter) {
-    return toEntity(await this.model.findOne(filter).lean());
+    const query = toMongoFilter(filter);
+    if (!query) return null;
+    return toEntity(await this.model.findOne(query).lean());
   }
 
   async findMany(filter = {}, { sort } = {}) {
-    const docs = await this.model.find(filter).sort(sort || {}).lean();
+    const query = toMongoFilter(filter);
+    if (!query) return [];
+    const docs = await this.model.find(query).sort(sort || {}).lean();
     return docs.map(toEntity);
   }
 
   async updateOne(filter, updates) {
+    const query = toMongoFilter(filter);
+    if (!query) return null;
     const doc = await this.model
-      .findOneAndUpdate(filter, { $set: updates }, { new: true, runValidators: true })
+      .findOneAndUpdate(query, { $set: updates }, { new: true, runValidators: true })
       .lean();
     return toEntity(doc);
   }
 
   async updateMany(filter, updates) {
-    const result = await this.model.updateMany(filter, { $set: updates });
+    const query = toMongoFilter(filter);
+    if (!query) return 0;
+    const result = await this.model.updateMany(query, { $set: updates });
     return result.modifiedCount;
   }
 
   async count(filter = {}) {
-    return this.model.countDocuments(filter);
+    const query = toMongoFilter(filter);
+    if (!query) return 0;
+    return this.model.countDocuments(query);
   }
 }
 
-module.exports = { MongooseRepository, toEntity };
+module.exports = { MongooseRepository, toEntity, toMongoFilter };

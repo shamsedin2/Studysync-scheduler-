@@ -26,7 +26,21 @@ function compare(a, b) {
   return a > b ? 1 : -1;
 }
 
-const clone = (record) => (record ? structuredClone(record) : null);
+/**
+ * Deep copy so callers can never mutate stored records by reference.
+ * (Hand-written rather than structuredClone so Dates keep the current realm's
+ * prototype — important inside Jest's sandbox.)
+ */
+function deepCopy(value) {
+  if (value instanceof Date) return new Date(value.getTime());
+  if (Array.isArray(value)) return value.map(deepCopy);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, deepCopy(v)]));
+  }
+  return value;
+}
+
+const clone = (record) => (record ? deepCopy(record) : null);
 
 /**
  * In-memory implementation of the Repository interface (see
@@ -50,8 +64,8 @@ class InMemoryRepository {
     }
     const now = new Date();
     const record = {
-      ...structuredClone(this.defaults),
-      ...structuredClone(data),
+      ...deepCopy(this.defaults),
+      ...deepCopy(data),
       id: generateId(),
       createdAt: now,
       updatedAt: now,
@@ -86,13 +100,13 @@ class InMemoryRepository {
   async updateOne(filter, updates) {
     const record = this.records.find((r) => matches(r, filter));
     if (!record) return null;
-    Object.assign(record, structuredClone(updates), { updatedAt: new Date() });
+    Object.assign(record, deepCopy(updates), { updatedAt: new Date() });
     return clone(record);
   }
 
   async updateMany(filter, updates) {
     const targets = this.records.filter((r) => matches(r, filter));
-    targets.forEach((r) => Object.assign(r, structuredClone(updates), { updatedAt: new Date() }));
+    targets.forEach((r) => Object.assign(r, deepCopy(updates), { updatedAt: new Date() }));
     return targets.length;
   }
 
