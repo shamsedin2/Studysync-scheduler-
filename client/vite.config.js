@@ -9,7 +9,7 @@ export default defineConfig({
     // In development, /api calls are proxied to the Express server so the
     // frontend can use relative URLs and avoid CORS issues.
     proxy: {
-      '/api': 'http://localhost:5000',
+      '/api': 'http://localhost:5001',
     },
   },
   test: {
