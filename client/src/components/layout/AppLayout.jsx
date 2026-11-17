@@ -10,6 +10,7 @@ const NAV = [
   { to: '/tasks', label: 'Tasks', icon: 'tasks' },
   { to: '/calendar', label: 'Calendar', icon: 'calendar' },
   { to: '/focus', label: 'Focus', icon: 'focus' },
+  { to: '/progress', label: 'Progress', icon: 'chart' },
 ];
 
 const initials = (name = '') =>
