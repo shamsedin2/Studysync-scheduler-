@@ -33,4 +33,12 @@ describe('toApiError', () => {
     expect(error.message).toBe('Something went wrong. Please try again. (ref abc12345)');
     expect(error.status).toBe(500);
   });
+
+  it('explains gateway errors that have no API error body (server down or restarting)', () => {
+    for (const status of [500, 502, 503, 504]) {
+      const error = toApiError({ response: { status, data: '<html>Bad Gateway</html>' } });
+      expect(error.message).toBe('The server is unavailable right now. Try again in a minute.');
+      expect(error.status).toBe(status);
+    }
+  });
 });
