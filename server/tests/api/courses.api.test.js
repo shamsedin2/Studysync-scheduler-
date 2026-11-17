@@ -119,3 +119,15 @@ describe('Courses API (SSS-3)', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('Course ordering (Sprint 3 fix)', () => {
+  it('sorts course names alphabetically regardless of case', async () => {
+    const { api } = buildTestApp();
+    const { auth } = await registerAndLogin(api);
+    for (const name of ['physics', 'Biology', 'algebra', 'Chemistry']) {
+      await api.post('/api/courses').set(auth).send({ name, color: '#4f63d8', creditHours: 3 });
+    }
+    const res = await api.get('/api/courses').set(auth);
+    expect(res.body.courses.map((c) => c.name)).toEqual(['algebra', 'Biology', 'Chemistry', 'physics']);
+  });
+});

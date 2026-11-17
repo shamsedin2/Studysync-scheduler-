@@ -22,4 +22,15 @@ describe('toApiError', () => {
     const original = new ApiError('x', { status: 400 });
     expect(toApiError(original)).toBe(original);
   });
+
+  it('adds the server request id to unexpected errors so users can report them', () => {
+    const error = toApiError({
+      response: {
+        status: 500,
+        data: { error: { message: 'Something went wrong. Please try again.', requestId: 'abc12345' } },
+      },
+    });
+    expect(error.message).toBe('Something went wrong. Please try again. (ref abc12345)');
+    expect(error.status).toBe(500);
+  });
 });
