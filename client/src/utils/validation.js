@@ -64,3 +64,14 @@ export function validateTask({ title = '', courseId = '', type = '', dueDate = '
     errors.estimatedHours = 'Estimated hours must be between 0.5 and 200';
   return errors;
 }
+
+/** Study-plan settings (SSS-5): mirrors PATCH /api/auth/me rules. */
+export function validatePlanSettings({ availableHoursPerDay = '', planStrategy = '' }) {
+  const errors = {};
+  const hours = Number(availableHoursPerDay);
+  if (availableHoursPerDay === '' || Number.isNaN(hours) || hours < 1 || hours > 16) {
+    errors.availableHoursPerDay = 'Enter between 1 and 16 hours';
+  }
+  if (!planStrategy) errors.planStrategy = 'Choose how to plan';
+  return errors;
+}
