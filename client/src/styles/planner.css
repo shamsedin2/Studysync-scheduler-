@@ -84,6 +84,8 @@
 /* ---------- Today's plan ---------- */
 .plan-blocks {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   gap: 8px;
 }
@@ -126,4 +128,171 @@
   margin-top: 10px;
   font-size: var(--step--1);
   color: var(--text-muted);
+}
+
+/* ---------- Weekly calendar (SSS-6) ---------- */
+.cal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+}
+.cal-strategy {
+  font-size: var(--step--1);
+}
+.cal-week {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 320px;
+  padding: 10px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.cal-day.is-today {
+  border-color: var(--highlighter);
+  box-shadow: inset 0 3px 0 var(--highlighter);
+}
+.cal-day.is-past {
+  background: var(--paper);
+  border-style: dashed;
+}
+.cal-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.cal-day-head span {
+  font-size: var(--step--1);
+  font-weight: 650;
+  color: var(--text-muted);
+}
+.cal-day.is-today .cal-day-head span {
+  color: var(--ink);
+}
+.cal-day-head strong {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1;
+}
+.cal-load {
+  display: grid;
+  gap: 3px;
+}
+.cal-load .progress {
+  height: 5px;
+}
+.cal-load small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cal-due,
+.cal-blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.cal-due li {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--text);
+}
+.cal-due li svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--c, var(--danger));
+}
+.cal-due li.is-done {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+.cal-blocks li {
+  display: grid;
+  gap: 1px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--c, var(--ink-soft)) 13%, white);
+  border-left: 4px solid var(--c, var(--ink-soft));
+  min-width: 0;
+}
+.cal-block-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.cal-block-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-free {
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+.cal-hint {
+  margin-top: 14px;
+}
+
+@media (max-width: 1180px) {
+  .cal-week {
+    grid-template-columns: 1fr;
+  }
+  .cal-day {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-areas:
+      'head load'
+      'head due'
+      'head blocks';
+    column-gap: 14px;
+    align-items: start;
+  }
+  .cal-day-head {
+    grid-area: head;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cal-load {
+    grid-area: load;
+  }
+  .cal-due {
+    grid-area: due;
+  }
+  .cal-blocks,
+  .cal-free {
+    grid-area: blocks;
+  }
 }
