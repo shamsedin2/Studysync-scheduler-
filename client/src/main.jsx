@@ -12,6 +12,7 @@ import '@fontsource/plus-jakarta-sans/latin-800.css';
 import './styles/global.css';
 import './styles/layout.css';
 import './styles/pages.css';
+import './styles/planner.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
