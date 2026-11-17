@@ -12,6 +12,9 @@ function toPublicUser(user) {
 // whether the email or the password was wrong (SSS-2 acceptance criterion).
 const INVALID_CREDENTIALS = 'Invalid email or password';
 
+/** Profile fields a user may change about themselves. */
+const PROFILE_FIELDS = ['name', 'availableHoursPerDay', 'planStrategy'];
+
 /**
  * Business logic for SSS-1 (registration) and SSS-2 (login).
  * Depends only on a user repository + token service, both injected.
@@ -66,6 +69,25 @@ function createAuthService({ userRepository, tokenService, bcryptRounds = 10 }) 
       }
 
       return { user: toPublicUser(user), token: tokenService.sign(user.id) };
+    },
+
+    /**
+     * Updates the signed-in user's name and planning settings (SSS-5).
+     * Only whitelisted fields can change, so a request cannot overwrite the
+     * email or password hash (mass-assignment protection).
+     */
+    async updateProfile(userId, input) {
+      const updates = {};
+      for (const field of PROFILE_FIELDS) {
+        if (input[field] !== undefined) updates[field] = input[field];
+      }
+      if (typeof updates.name === 'string') updates.name = updates.name.trim();
+      if (Object.keys(updates).length === 0) {
+        throw AppError.badRequest('Provide at least one field to update');
+      }
+      const user = await userRepository.updateOne({ id: userId }, updates);
+      if (!user) throw AppError.unauthorized('Account no longer exists');
+      return toPublicUser(user);
     },
 
     async getProfile(userId) {

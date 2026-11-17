@@ -23,6 +23,11 @@ function createAuthController(authService) {
       const user = await authService.getProfile(req.user.id);
       res.json({ user });
     }),
+
+    updateMe: asyncHandler(async (req, res) => {
+      const user = await authService.updateProfile(req.user.id, req.body);
+      res.json({ user });
+    }),
   };
 }
 
