@@ -34,7 +34,10 @@ function createCourseService({ courseRepository, eventBus }) {
 
   return {
     async list(userId) {
-      return courseRepository.findMany(activeFilter(userId), { sort: { name: 1 } });
+      // Sorted here, not by the database, so "biology" and "Biology" sort
+      // together: MongoDB's default collation is case-sensitive (Z before a).
+      const courses = await courseRepository.findMany(activeFilter(userId));
+      return courses.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     },
 
     async get(userId, courseId) {
