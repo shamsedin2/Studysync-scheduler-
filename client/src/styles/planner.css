@@ -296,3 +296,127 @@
     grid-area: blocks;
   }
 }
+
+/* ---------- Focus timer (SSS-8) ---------- */
+.focus-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.focus-card {
+  display: grid;
+  gap: 8px;
+  padding: 22px;
+  justify-items: stretch;
+}
+.focus-clock {
+  position: relative;
+  width: min(300px, 100%);
+  aspect-ratio: 1;
+  margin: 18px auto 8px;
+}
+.focus-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.focus-ring circle {
+  fill: none;
+  stroke-width: 14;
+}
+.focus-ring-track {
+  stroke: var(--grid);
+}
+.focus-ring-fill {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+.focus-ring.is-shortBreak .focus-ring-fill,
+.focus-ring.is-longBreak .focus-ring-fill {
+  stroke: var(--mint);
+}
+.focus-clock-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+}
+.focus-phase {
+  font-weight: 700;
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.focus-time {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.focus-status {
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+.focus-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.focus-task {
+  display: grid;
+  gap: 10px;
+}
+.focus-task .chip-dot {
+  margin-right: 6px;
+}
+.focus-task .progress > span {
+  background: var(--c, var(--ink));
+}
+.focus-task-hours {
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+.session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.session-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px 8px 14px;
+  border-radius: var(--r-control);
+  background: var(--paper);
+  border-left: 4px solid var(--c, var(--ink-soft));
+  font-size: var(--step--1);
+}
+.session-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.session-list time {
+  color: var(--text-muted);
+}
+@media (max-width: 980px) {
+  .focus-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-ring-fill {
+    transition: none;
+  }
+}
