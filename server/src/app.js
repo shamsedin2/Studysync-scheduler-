@@ -79,6 +79,9 @@ function createApp({ config = defaultConfig, repositories, healthCheck = async (
       status: healthy ? 'ok' : 'degraded',
       service: 'studysync-api',
       version,
+      // Render sets RENDER_GIT_COMMIT; the CD smoke test waits for this to
+      // equal the commit it just deployed (.github/workflows/ci.yml)
+      commit: process.env.RENDER_GIT_COMMIT || 'local',
       uptimeSeconds: Math.round(process.uptime()),
       checks,
       time: new Date().toISOString(),
