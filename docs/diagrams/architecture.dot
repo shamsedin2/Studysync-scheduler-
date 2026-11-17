@@ -1,0 +1,48 @@
+// Source for docs/architecture-diagram.png
+// Regenerate:  dot -Tpng -Gdpi=150 docs/diagrams/architecture.dot -o docs/architecture-diagram.png
+digraph StudySync {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, pad=0.3, nodesep=0.35, ranksep=0.55, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#4b5170", fillcolor="#ffffff", penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#4b5170", arrowsize=0.7];
+
+  student [label="Student\n(browser / phone)", shape=ellipse, fillcolor="#e8ebf5"];
+
+  subgraph cluster_ci {
+    label="GitHub"; style="rounded,dashed"; color="#6b7280"; fontcolor="#374151";
+    repo [label="Repository\nfeature branches → PR → main", fillcolor="#f3f4f6"];
+    ci   [label="GitHub Actions CI/CD\nlint · 179 tests · build\n→ deploy → smoke test", fillcolor="#f3f4f6"];
+    up   [label="Uptime monitor\n(every 30 min)", fillcolor="#f3f4f6"];
+    repo -> ci [label="push / PR"];
+  }
+
+  subgraph cluster_web {
+    label="Frontend — Vercel CDN"; style="rounded,dashed"; color="#2563eb"; fontcolor="#1d4ed8";
+    spa [label="React SPA (Vite)\nDashboard · Courses · Tasks\nCalendar · Focus · Progress\nErrorBoundary · AuthContext", fillcolor="#eef4ff"];
+  }
+
+  subgraph cluster_api {
+    label="Backend — Render (Node 20 + Express)"; style="rounded,dashed"; color="#15803d"; fontcolor="#166534";
+    mw   [label="Middleware chain\nhelmet · cors · requestId · logging\nauthenticate (JWT) · validate", fillcolor="#effaf3"];
+    routes [label="Routes + controllers\n/auth /courses /tasks\n/plan /sessions /stats /health", fillcolor="#effaf3"];
+    svc  [label="Services (business rules)\nauth · course · task · session · stats", fillcolor="#effaf3"];
+    plan [label="Scheduling engine\nplanner + Strategy objects\n(balanced · deadline · priority)", fillcolor="#dcf5e6"];
+    bus  [label="EventBus (Observer)\ncourse.deleted → tasks", fillcolor="#effaf3"];
+    repos [label="Repositories\nMongoose | InMemory (tests)", fillcolor="#effaf3"];
+    {rank=same; mw; routes; svc; repos;}
+    mw -> routes -> svc -> repos;
+    svc -> plan [label="open tasks +\nlogged minutes"];
+    svc -> bus [dir=both, style=dashed];
+  }
+
+  subgraph cluster_db {
+    label="Data — MongoDB Atlas"; style="rounded,dashed"; color="#7c3aed"; fontcolor="#6d28d9";
+    db [label="users · courses · tasks\nstudySessions", shape=cylinder, fillcolor="#f5f0ff"];
+  }
+
+  student -> spa [label="HTTPS"];
+  spa -> mw [label="REST / JSON\nAxios + Bearer JWT"];
+  repos -> db [label="Mongoose ODM"];
+  ci -> spa [label="vercel deploy --prebuilt", style=dashed];
+  ci -> mw  [label="Render deploy hook\n(only if tests pass)", style=dashed];
+  up -> routes [label="GET /api/health", style=dotted];
+}
