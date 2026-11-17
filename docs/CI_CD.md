@@ -1,6 +1,6 @@
 # CI/CD pipeline
 
-StudySync is tested and deployed by GitHub Actions. **Production only ever receives a commit that passed lint, all 179 tests and a production build.** Neither Render nor Vercel deploys on its own.
+StudySync is tested and deployed by GitHub Actions. **Production only ever receives a commit that passed lint, all 183 tests and a production build.** Neither Render nor Vercel deploys on its own.
 
 | File | Purpose |
 |---|---|

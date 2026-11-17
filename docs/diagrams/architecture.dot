@@ -10,7 +10,7 @@ digraph StudySync {
   subgraph cluster_ci {
     label="GitHub"; style="rounded,dashed"; color="#6b7280"; fontcolor="#374151";
     repo [label="Repository\nfeature branches → PR → main", fillcolor="#f3f4f6"];
-    ci   [label="GitHub Actions CI/CD\nlint · 179 tests · build\n→ deploy → smoke test", fillcolor="#f3f4f6"];
+    ci   [label="GitHub Actions CI/CD\nlint · 183 tests · build\n→ deploy → smoke test", fillcolor="#f3f4f6"];
     up   [label="Uptime monitor\n(every 30 min)", fillcolor="#f3f4f6"];
     repo -> ci [label="push / PR"];
   }

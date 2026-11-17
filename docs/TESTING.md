@@ -1,6 +1,6 @@
 # Testing strategy
 
-**179 automated tests, all passing:** 118 for the API and 61 for the web app. They run on every pull request and every push to `main`, and nothing deploys unless all of them pass ([CI_CD.md](CI_CD.md)).
+**183 automated tests, all passing:** 118 for the API and 65 for the web app. They run on every pull request and every push to `main`, and nothing deploys unless all of them pass ([CI_CD.md](CI_CD.md)).
 
 ```bash
 npm test                                  # everything (from the repo root)
@@ -12,9 +12,9 @@ npm run test:watch --prefix client        # UI tests in watch mode while develop
 
 | Level | What it proves | Tools | Count |
 |---|---|---|---|
-| **Unit** | One function or module is correct on its own: the scheduler, strategies, the stats math, the timer state machine, date helpers, validators, the error handler | Jest, Vitest | 53 API-side + 50 client-side |
+| **Unit** | One function or module is correct on its own: the scheduler, strategies, the stats math, the timer state machine, date helpers, validators, the error handler | Jest, Vitest | 53 API-side + 49 client-side |
 | **Integration (API)** | Real HTTP requests through the real Express app: middleware, validation, auth, services, the scheduler and repositories working together | Jest + Supertest | 65 |
-| **Component** | React components behave correctly for a user: forms validate, buttons call the right handlers, a crash shows the recovery screen | Vitest + React Testing Library | 11 |
+| **Component** | React components behave correctly for a user: forms validate, buttons call the right handlers, a crash shows the recovery screen, an unreachable server keeps the session | Vitest + React Testing Library | 16 |
 | **End-to-end (manual + scripted)** | The whole deployed app works in a real browser | Checklist in [DEPLOYMENT.md](DEPLOYMENT.md#6-verification-checklist-do-this-on-the-live-urls), a Playwright run-through, and the CI/CD smoke test | — |
 
 ### Why the API integration tests need no database
@@ -66,6 +66,8 @@ Every endpoint has failure-path tests, not only the success case:
 | Client: server field errors | shown next to the field | `PlanSettingsModal.test.jsx` |
 | Client: render crash | recovery screen instead of a blank page | `ErrorBoundary.test.jsx` |
 | Client: 500 from the API | message ends with "(ref <id>)" | `client.test.js` |
+| Client: 502/503/504 from a gateway (API down) | "The server is unavailable right now…" | `client.test.js` |
+| Client: API unreachable on page load | session kept, "Can't reach StudySync" screen, retry works; only a 401 logs out | `RouteGuards.test.jsx` |
 
 ## Coverage
 
@@ -95,4 +97,13 @@ Before release, every Sprint 3 story was exercised in a real browser (Chrome, de
 | SSS-6 Weekly calendar | Monday–Sunday with blocks and deadlines on the right days; previous/next week; stacked layout on phones | Pass |
 | SSS-8 Focus timer | "Focus" from the plan preselects the task; countdown in the tab title; a finished 25-min period logs and the task's logged time updates; switches to a break | Pass (Playwright run with a fake clock) |
 | SSS-10 Progress | Tiles show week-over-week change; chart tooltips on hover and keyboard focus; table view; per-course table; 30-day toggle | Pass |
-| Edge cases | No courses (onboarding), no sessions (empty chart state), a task larger than the time available (warning), a session under 1 minute (not logged), API down ("Cannot reach the server") | Pass |
+| Edge cases | New account with no data (onboarding on the dashboard, empty states on Calendar, Focus and Progress), a task larger than the time available (warning), chart tooltip by mouse and keyboard, table view, 30-day range, settings change re-plans immediately | Pass |
+| API down while signed in | Session kept, "Can't reach StudySync right now" with Try again / Log out | **Failed, then fixed** (see below) |
+
+### Bug found during final testing
+
+**Symptom.** With the API stopped (the same thing happens during a Render cold start that times out), reloading any page sent a signed-in user to the login screen and deleted their saved token, even though the token was still valid.
+
+**Cause.** `AuthContext` restored the session with `authApi.me()` and called `logout()` on *any* failure, treating a network error the same as an expired token.
+
+**Fix** (`fix/keep-session-when-offline`). Only a **401** logs the user out. Network errors, timeouts and 5xx set a new `'unreachable'` status: the token is kept, and the route guards show a screen with *Try again* and *Log out*. Gateway 5xx responses without an API error body now read "The server is unavailable right now" instead of "Request failed (500)". Three regression tests in `RouteGuards.test.jsx` lock this in: valid token → page, 401 → login with the token removed, unreachable → token kept → retry succeeds.
