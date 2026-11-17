@@ -85,3 +85,38 @@ export function greeting(now = new Date()) {
   if (hour < 18) return 'Good afternoon';
   return 'Good evening';
 }
+
+/** Local calendar date as "YYYY-MM-DD" (the key the plan and stats APIs use). */
+export function toDayKey(date = new Date()) {
+  const d = new Date(date);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** "2026-11-16" → Date at local midnight of that day. */
+export function fromDayKey(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Monday of the week containing `date`, at local midnight. */
+export function startOfWeek(date = new Date()) {
+  const d = startOfDay(date);
+  const mondayOffset = (d.getDay() + 6) % 7; // Sun → 6, Mon → 0
+  d.setDate(d.getDate() - mondayOffset);
+  return d;
+}
+
+export function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+/**
+ * What the API needs to know about "today" for day-based endpoints: the local
+ * date and the browser's UTC offset in minutes (Date#getTimezoneOffset).
+ */
+export function dayContext(now = new Date()) {
+  return { today: toDayKey(now), tzOffset: now.getTimezoneOffset() };
+}
