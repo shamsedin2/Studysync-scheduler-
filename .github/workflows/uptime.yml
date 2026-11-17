@@ -1,0 +1,32 @@
+name: Uptime monitor
+
+# Basic production monitoring (docs/CI_CD.md#monitoring).
+# Every 30 minutes, check that the API answers /api/health with 200 (which
+# includes a live MongoDB connection) and that the web app loads. A failed run
+# makes GitHub email the repository owner.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ vars.API_URL }}
+      WEB_URL: ${{ vars.WEB_URL }}
+    steps:
+      - name: API health
+        if: env.API_URL != ''
+        # Allow one retry: Render's free tier can take ~50 s to wake up
+        run: |
+          curl --fail --silent --show-error --max-time 90 --retry 1 --retry-delay 20 "$API_URL/api/health"
+      - name: Web app
+        if: env.WEB_URL != ''
+        run: curl --fail --silent --show-error --max-time 30 --output /dev/null "$WEB_URL"
+      - name: Not configured
+        if: env.API_URL == '' && env.WEB_URL == ''
+        run: echo "::notice::Set repository variables API_URL and WEB_URL to enable uptime checks."

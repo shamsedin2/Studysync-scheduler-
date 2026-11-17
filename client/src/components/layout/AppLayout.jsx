@@ -68,10 +68,6 @@ export default function AppLayout() {
           </ul>
         </nav>
 
-        <div className="sidebar-soon">
-          <p className="sidebar-soon-title">Coming in Sprint 2</p>
-          <p>Auto-generated study plan, weekly calendar, Google Calendar sync and a focus timer.</p>
-        </div>
 
         <div className="sidebar-user">
           <span className="avatar" aria-hidden="true">

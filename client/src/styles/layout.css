@@ -76,21 +76,8 @@
   color: var(--highlighter);
 }
 
-.sidebar-soon {
-  margin-top: auto;
-  padding: 14px;
-  border-radius: var(--r-control);
-  border: 1px dashed rgba(255, 255, 255, 0.2);
-  font-size: var(--step--1);
-  color: #aeb2d6;
-}
-.sidebar-soon-title {
-  color: #fff;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
 .sidebar-user {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 10px;
