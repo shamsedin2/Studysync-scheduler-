@@ -40,6 +40,11 @@ export function toApiError(error) {
 
   if (error.response) {
     const { status, data } = error.response;
+    // A 5xx without our JSON error body comes from a proxy or gateway (Render
+    // restarting, the Vite dev proxy with the API stopped), not from the API.
+    if (status >= 500 && !data?.error) {
+      return new ApiError('The server is unavailable right now. Try again in a minute.', { status });
+    }
     const base = data?.error?.message || `Request failed (${status})`;
     // Server errors carry a request id that matches the API log line; showing
     // it lets a user report a problem we can actually find (docs/DEBUGGING.md).

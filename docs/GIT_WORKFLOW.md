@@ -65,8 +65,9 @@ Each story was built on its own branch off `main` and merged with a merge commit
 | 10 | `feature/SSS-10-progress-charts` | SSS-10 Progress charts | `/api/stats`, `/progress` page with tiles, chart and course table |
 | 11 | `chore/sprint-3-hardening` | Production readiness | Request ids, logging, health/503, ErrorBoundary, CI/CD deploy pipeline, uptime monitor, coverage thresholds, sort fix |
 | 12 | `docs/sprint-3-documentation` | Documentation | README, architecture, API, CI/CD, debugging, testing, deployment |
+| 13 | `fix/keep-session-when-offline` | Bug from final testing | Only a 401 logs out; an unreachable server keeps the session ([TESTING.md](TESTING.md#bug-found-during-final-testing)) |
 
-PR descriptions: [`docs/pull-requests/07…12`](pull-requests/). To publish them as real GitHub pull requests, run `bash scripts/open-sprint-3-pull-requests.sh` (see the script header).
+PR descriptions: [`docs/pull-requests/07…13`](pull-requests/). To publish them as real GitHub pull requests, run `bash scripts/open-sprint-3-pull-requests.sh` (see the script header).
 
 ## Publishing to GitHub
 
