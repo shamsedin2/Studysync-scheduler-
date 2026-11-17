@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, defaultDueDate, dueLabel, dueStatus, nextDays, toDateTimeLocal } from './dates';
+import {
+  dayContext,
+  daysUntil,
+  defaultDueDate,
+  dueLabel,
+  dueStatus,
+  fromDayKey,
+  nextDays,
+  startOfWeek,
+  toDateTimeLocal,
+  toDayKey,
+} from './dates';
 
 // Fixed "now": Wednesday 11 Nov 2026, 10:00 local time
 const now = new Date(2026, 10, 11, 10, 0);
@@ -45,5 +56,24 @@ describe('date helpers', () => {
     expect(days).toHaveLength(7);
     expect(days[0].getDate()).toBe(11);
     expect(days[6].getDate()).toBe(17);
+  });
+});
+
+describe('calendar helpers (SSS-5/6)', () => {
+  it('formats and parses local day keys', () => {
+    const d = new Date(2026, 10, 3, 23, 30); // Nov 3, 11:30 PM local
+    expect(toDayKey(d)).toBe('2026-11-03');
+    expect(fromDayKey('2026-11-03').getTime()).toBe(new Date(2026, 10, 3).getTime());
+  });
+
+  it('finds the Monday that starts the week', () => {
+    expect(toDayKey(startOfWeek(new Date(2026, 10, 16)))).toBe('2026-11-16'); // Monday
+    expect(toDayKey(startOfWeek(new Date(2026, 10, 22)))).toBe('2026-11-16'); // Sunday
+    expect(toDayKey(startOfWeek(new Date(2026, 10, 18, 15)))).toBe('2026-11-16'); // Wednesday
+  });
+
+  it('sends the local date and timezone offset to the API', () => {
+    const now = new Date(2026, 10, 16, 21, 0);
+    expect(dayContext(now)).toEqual({ today: '2026-11-16', tzOffset: now.getTimezoneOffset() });
   });
 });
