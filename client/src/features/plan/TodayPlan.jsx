@@ -84,6 +84,14 @@ export default function TodayPlan({ plan, loading, error, courseById, onOpenSett
                     <span>{courseById[block.courseId]?.name || 'Course'}</span>
                   </div>
                   <span className="plan-block-hours">{formatHours(block.hours)}</span>
+                  <Link
+                    to={`/focus?task=${block.taskId}`}
+                    className="btn btn-secondary btn-sm"
+                    aria-label={`Start focusing on ${block.title}`}
+                  >
+                    <Icon name="play" size={14} />
+                    Focus
+                  </Link>
                 </li>
               ))}
             </ul>
