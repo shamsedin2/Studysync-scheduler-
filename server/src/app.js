@@ -8,6 +8,7 @@ const { buildContainer } = require('./container');
 const { createAuthRouter } = require('./routes/authRoutes');
 const { createCourseRouter } = require('./routes/courseRoutes');
 const { createTaskRouter } = require('./routes/taskRoutes');
+const { createPlanRouter } = require('./routes/planRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 /**
@@ -55,6 +56,7 @@ function createApp({ config = defaultConfig, repositories }) {
   );
   app.use('/api/courses', createCourseRouter({ controller: controllers.courses, authenticate }));
   app.use('/api/tasks', createTaskRouter({ controller: controllers.tasks, authenticate }));
+  app.use('/api/plan', createPlanRouter({ controller: controllers.plan, authenticate }));
 
   // --- Error handling (must be registered last) ---
   app.use(notFoundHandler);

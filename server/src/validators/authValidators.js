@@ -1,4 +1,5 @@
 const { body } = require('express-validator');
+const { STRATEGY_IDS } = require('../services/scheduling/strategies');
 
 const MIN_PASSWORD_LENGTH = 8; // SSS-1 acceptance criterion
 
@@ -30,4 +31,23 @@ const loginRules = [
   body('password').isString().notEmpty().withMessage('Password is required'),
 ];
 
-module.exports = { registerRules, loginRules, MIN_PASSWORD_LENGTH };
+/** PATCH /api/auth/me — name and study-plan settings (SSS-5). */
+const updateProfileRules = [
+  body('name')
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ min: 1, max: 60 })
+    .withMessage('Name must be between 1 and 60 characters'),
+  body('availableHoursPerDay')
+    .optional()
+    .isFloat({ min: 1, max: 16 })
+    .withMessage('Study hours per day must be between 1 and 16')
+    .toFloat(),
+  body('planStrategy')
+    .optional()
+    .isIn(STRATEGY_IDS)
+    .withMessage(`Strategy must be one of: ${STRATEGY_IDS.join(', ')}`),
+];
+
+module.exports = { registerRules, loginRules, updateProfileRules, MIN_PASSWORD_LENGTH };
