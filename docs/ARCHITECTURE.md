@@ -150,7 +150,7 @@ Services depend on a small interface: `create`, `findById`, `findOne`, `findMany
 | Pattern | Where | Purpose |
 |---|---|---|
 | State (machine) | `features/focus/timerMachine.js` | Focus timer (see 3.2) |
-| Provider / Context | `context/AuthContext.jsx`, `context/ToastContext.jsx` | App-wide session state (including plan settings) and notifications |
+| Provider / Context | `context/AuthContext.jsx`, `context/ToastContext.jsx` | App-wide session state (including plan settings) and notifications. Session states: `checking` → `authenticated` / `anonymous` / `unreachable` (server down: the token is kept, only a 401 logs out) |
 | Custom hooks as data layer | `useCourses`, `useTasks`, `usePlan`, `useSessions` | Pages call `createTask()` or `logSession()`; hooks talk to the API and keep state in sync |
 | API gateway module | `api/client.js` | One Axios instance: attaches the JWT, turns failures into `ApiError` (with the server's request id), logs out on 401 |
 | Error boundary | `components/layout/ErrorBoundary.jsx` | A rendering bug shows a recovery screen instead of a blank page |

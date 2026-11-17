@@ -10,6 +10,7 @@ How to find and fix problems in StudySync, from "the page is blank" to "CI is re
 | Toast: *"The server took too long… may be waking up"* | Render free tier cold start (≈30–50 s) | §3.1 |
 | Toast ends with **"(ref 3f9a1c2b)"** | An unexpected server error. The ref is the request id | §2.1 |
 | Logged out unexpectedly | Token expired (7 days) or `JWT_SECRET` changed | §3.2 |
+| Full-page *"Can't reach StudySync right now"* | The session check couldn't reach the API (down or waking up). You're still signed in. Press *Try again* | §3.1 |
 | Browser console: CORS error | `CLIENT_ORIGIN` doesn't match the frontend URL exactly | §3.3 |
 | "Something went wrong" full-page screen | A React rendering error, caught by `ErrorBoundary` | §2.3 |
 | Plan is empty although tasks exist | Tasks are completed, already covered by logged focus time, or all due beyond the days requested | §4.1 |
