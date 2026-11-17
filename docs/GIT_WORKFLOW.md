@@ -2,8 +2,8 @@
 
 ## Branching model
 
-- **`main`** is always deployable. Render and Vercel deploy every commit that lands on it.
-- **Feature branches** are named after the Jira story: `feature/SSS-<n>-<short-name>`. Docs-only work uses `docs/<topic>`.
+- **`main`** is always deployable. GitHub Actions deploys a commit on `main` only after lint, tests and build pass ([CI_CD.md](CI_CD.md)).
+- **Feature branches** are named after the Jira story: `feature/SSS-<n>-<short-name>`. Docs-only work uses `docs/<topic>`, and tooling or hardening uses `chore/<topic>`.
 - Every branch reaches `main` through a **pull request** that uses `.github/pull_request_template.md` and passes CI (lint, tests, build).
 - PRs are merged with **"Create a merge commit"** so each story shows up as one unit in `git log --graph`.
 
@@ -19,6 +19,7 @@
 | `test` | Tests only |
 | `docs` | Documentation only |
 | `chore` | Tooling, config, dev scripts |
+| `ci` | GitHub Actions workflows and deployment config |
 
 Example from this repo:
 
@@ -51,6 +52,21 @@ The pull request description for each branch is in [`docs/pull-requests/`](pull-
 ```bash
 git log --graph --oneline --all
 ```
+
+## Sprint 3 history
+
+Each story was built on its own branch off `main` and merged with a merge commit once its tests passed:
+
+| # | Branch | Story | What it contains |
+|---|---|---|---|
+| 7 | `feature/SSS-5-study-plan` | SSS-5 Automatic study plan | Scheduling engine (Strategy pattern), `/api/plan`, plan settings, Today's plan panel |
+| 8 | `feature/SSS-6-weekly-calendar` | SSS-6 Weekly calendar | `/calendar` week view with blocks, deadlines, load bars |
+| 9 | `feature/SSS-8-focus-timer` | SSS-8 Focus timer | `StudySession` model, `/api/sessions`, timer state machine (State pattern), `/focus` |
+| 10 | `feature/SSS-10-progress-charts` | SSS-10 Progress charts | `/api/stats`, `/progress` page with tiles, chart and course table |
+| 11 | `chore/sprint-3-hardening` | Production readiness | Request ids, logging, health/503, ErrorBoundary, CI/CD deploy pipeline, uptime monitor, coverage thresholds, sort fix |
+| 12 | `docs/sprint-3-documentation` | Documentation | README, architecture, API, CI/CD, debugging, testing, deployment |
+
+PR descriptions: [`docs/pull-requests/07…12`](pull-requests/). To publish them as real GitHub pull requests, run `bash scripts/open-sprint-3-pull-requests.sh` (see the script header).
 
 ## Publishing to GitHub
 
