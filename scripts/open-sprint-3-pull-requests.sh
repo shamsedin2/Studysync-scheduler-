@@ -27,6 +27,7 @@ BRANCHES=(
   "feature/SSS-10-progress-charts|SSS-10: progress charts|10-SSS-10-progress-charts.md"
   "chore/sprint-3-hardening|Sprint 3: CI/CD pipeline, monitoring and error handling|11-chore-sprint-3-hardening.md"
   "docs/sprint-3-documentation|Sprint 3: documentation|12-docs-sprint-3-documentation.md"
+  "fix/keep-session-when-offline|Fix: keep the session when the server is unreachable|13-fix-keep-session-when-offline.md"
 )
 
 command -v gh >/dev/null || { echo "GitHub CLI (gh) is not installed: https://cli.github.com"; exit 1; }

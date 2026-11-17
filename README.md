@@ -2,7 +2,7 @@
 
 **A study planner for college students. Add your courses and deadlines; StudySync plans your study hours day by day, times your focus sessions, and shows how you're progressing.**
 
-StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Express and MongoDB. Every change is linted and tested (179 automated tests), and GitHub Actions deploys a commit only after all of them pass.
+StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Express and MongoDB. Every change is linted and tested (183 automated tests), and GitHub Actions deploys a commit only after all of them pass.
 
 | | |
 |---|---|
@@ -264,13 +264,13 @@ curl "http://localhost:5000/api/plan?today=$(date +%F)&tzOffset=300&days=7" -H "
 
 ## Testing
 
-**179 automated tests, all passing:** 118 API and 61 web.
+**183 automated tests, all passing:** 118 API and 65 web.
 
 | Suite | Tool | Tests | What's covered |
 |---|---|---|---|
 | API integration (`server/tests/api`) | Jest + Supertest | 65 | Every endpoint through the real app: success paths, validation (422), auth (401), ownership (404/422), duplicates (409), malformed JSON, health (200/503), request ids, and **feature interactions**: tasks → plan, settings → plan, focus sessions → plan, tasks + sessions → stats, course delete → tasks |
 | API unit (`server/tests/unit`) | Jest | 53 | Scheduling engine and all three strategies, time-zone day math, stats math and streaks, auth, task ordering, EventBus, repository helpers, error handler |
-| Web (`client/src`) | Vitest + React Testing Library | 61 | Focus timer state machine (every transition), calendar helpers, chart scale, form validation, plan settings dialog, ErrorBoundary, API error handling, login flow, task row |
+| Web (`client/src`) | Vitest + React Testing Library | 65 | Focus timer state machine (every transition), calendar helpers, chart scale, form validation, plan settings dialog, ErrorBoundary, session restore when the server is down, API error handling, login flow, task row |
 
 **Approach.** API tests use the real Express app, middleware and services; only the storage is swapped for in-memory repositories (the Repository pattern), so the suite runs in about 3 seconds with no database. Logic that depends on time (planner, timer, stats) takes `now` as a parameter, so tests never flake around midnight or depend on the CI machine's time zone.
 
