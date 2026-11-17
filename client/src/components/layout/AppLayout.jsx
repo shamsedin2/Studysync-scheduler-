@@ -8,6 +8,7 @@ const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
   { to: '/courses', label: 'Courses', icon: 'courses' },
   { to: '/tasks', label: 'Tasks', icon: 'tasks' },
+  { to: '/calendar', label: 'Calendar', icon: 'calendar' },
 ];
 
 const initials = (name = '') =>
