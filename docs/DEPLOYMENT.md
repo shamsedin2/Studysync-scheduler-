@@ -1,6 +1,6 @@
 # Deployment guide
 
-The **API** runs on Render, the **frontend** on Vercel and the **database** on MongoDB Atlas. All three have free tiers. Once connected, every push to `main` redeploys both apps automatically, and GitHub Actions runs the tests on the same push.
+The **API** runs on Render, the **frontend** on Vercel and the **database** on MongoDB Atlas. All three have free tiers. After the first manual deploy below, **GitHub Actions takes over**: every merge to `main` is tested, then deployed to both, then smoke-tested ([CI_CD.md](CI_CD.md)).
 
 Total time: about 20 minutes.
 
@@ -55,22 +55,25 @@ git push origin --all        # also publishes the feature branches
 
 1. Render → `studysync-api` → **Environment** → set `CLIENT_ORIGIN` to your Vercel URL, e.g. `https://studysync-scheduler.vercel.app`. List several origins separated by commas if needed.
 2. Save. Render redeploys.
-3. Paste both URLs at the top of `README.md` and commit. That push also tests the auto-deploy.
+3. Paste both URLs at the top of `README.md`. Don't push yet: finish step 5 first so that push exercises the full pipeline.
 
-## 5. Automatic deployment
+## 5. Automated deployment (CI/CD)
+
+`render.yaml` sets `autoDeploy: false` and `client/vercel.json` turns off Vercel's production Git deploys, so **only GitHub Actions deploys production**, and only after every check passes.
 
 | Trigger | What happens |
 |---|---|
-| Push or merge to `main` | GitHub Actions runs lint, tests and a build. Render redeploys the API, and Vercel redeploys the frontend |
-| Pull request | GitHub Actions runs the checks, and Vercel creates a preview deployment |
+| Pull request | Lint, tests and build for both apps. Vercel posts a preview URL. Merging is blocked until the checks pass (with branch protection) |
+| Merge / push to `main` | The same checks, then the Render deploy hook (pinned to the tested commit) and `vercel deploy --prebuilt --prod`, then a smoke test until `/api/health` reports the new commit |
+| Every 30 min | The uptime monitor checks `/api/health` and the web app |
 
-To make sure broken code never deploys, go to GitHub → Settings → Branches → add a rule for `main` → **Require status checks to pass** (`API — lint & test`, `Web — lint, test & build`).
+Finish the **one-time setup in [CI_CD.md](CI_CD.md#one-time-setup-15-minutes)**: Render deploy hook, Vercel token and IDs, GitHub secrets and variables, and branch protection. Then push the README change from step 4 and watch **Actions → CI/CD** go green end to end.
 
 ## 6. Verification checklist (do this on the live URLs)
 
 | # | Check | Expected |
 |---|---|---|
-| 1 | Open `<api>/api/health` | `{"status":"ok"}` |
+| 1 | Open `<api>/api/health` | `{"status":"ok", "checks":{"database":"up"}, "commit":"<latest main sha>"}` |
 | 2 | Open the Vercel URL | Landing page loads with fonts and the hero animation |
 | 3 | Register with a new email | Lands on the dashboard with the welcome onboarding |
 | 4 | Register again with the same email | "An account with this email already exists" on the email field |
@@ -86,7 +89,17 @@ To make sure broken code never deploys, go to GitHub → Settings → Branches �
 | 14 | Log out, then open `/dashboard` | Redirected to `/login` |
 | 15 | Log in with a wrong password | "Invalid email or password" |
 | 16 | Phone-sized window (DevTools 375 px) | Menu button opens the sidebar and nothing overlaps |
-| 17 | Lighthouse (Chrome DevTools) | Record Performance and Accessibility scores in the README |
+| 17 | Dashboard → **Today's plan** | Study blocks appear within your hours per day. Overdue work is first |
+| 18 | Plan **Settings** → 2 h/day, *Deadline first* → Save | Toast confirms, and the plan re-calculates immediately |
+| 19 | A task that can't fit (e.g. 30 h due tomorrow) | Yellow "Not enough time" warning naming the task and the shortfall |
+| 20 | **Calendar** → next week → this week | Blocks and deadlines on the correct days. "This week" is disabled on the current week |
+| 21 | **Focus** from a plan block | The task is preselected. Start → the tab title counts down |
+| 22 | **Finish & log** after 2+ minutes | Toast "Logged N min…". Today's sessions and the task's logged time update |
+| 23 | Back to the dashboard | The task's planned hours went down by the logged time |
+| 24 | **Progress** | Tiles, the chart with a tooltip on hover/Tab, "Show as table", the per-course table. Toggle 30 days |
+| 25 | Phone-sized window on Calendar, Focus, Progress | Columns stack. Nothing overflows |
+| 26 | `curl -i <api>/api/nope` | 404 JSON with an `X-Request-Id` header |
+| 27 | Lighthouse (Chrome DevTools) | Record Performance and Accessibility scores in the README |
 
 ## Troubleshooting deploys
 
@@ -98,3 +111,5 @@ To make sure broken code never deploys, go to GitHub → Settings → Branches �
 | CORS error in the browser console | `CLIENT_ORIGIN` doesn't exactly match the Vercel URL (check `https` and the trailing slash) |
 | First load takes ~40 s | Render free tier cold start. The app shows "server may be waking up". Hit `/api/health` before demos |
 | 404 when refreshing a page on Vercel | Root Directory isn't `client`, so `vercel.json` wasn't picked up |
+| Pushed to `main` but nothing deployed | Expected without secrets: the deploy jobs show a ⚠ warning. Add them ([CI_CD.md](CI_CD.md#3-github-secrets-and-variables)) |
+| Smoke test times out | Render build failed or is slow. See [DEBUGGING.md §5.3](DEBUGGING.md#53-smoke-test-fails) |
