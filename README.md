@@ -2,13 +2,13 @@
 
 **A study planner for college students. Add your courses and deadlines; StudySync plans your study hours day by day, times your focus sessions, and shows how you're progressing.**
 
-StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Express and MongoDB. Every change is linted and tested (183 automated tests), and GitHub Actions deploys a commit only after all of them pass.
+StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Express and MongoDB. Every change is linted and tested (289 automated tests), and GitHub Actions deploys a commit only after all of them pass.
 
 | | |
 |---|---|
 | **Live app** | `https://<your-vercel-app>.vercel.app` ← replace after deploying ([guide](docs/DEPLOYMENT.md)) |
 | **API health** | `https://<your-render-service>.onrender.com/api/health` |
-| **Jira board** | [SSS backlog & sprint board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog) |
+| **Jira board** | [SSS backlog & sprint board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog) · story-by-story notes in [docs/SPRINTS.md](docs/SPRINTS.md) |
 | **Author** | Shamseldin Adam, Holy Family University |
 | **Version** | 1.0.0 (Sprint 3 release) |
 
@@ -237,6 +237,7 @@ npm run dev:memory --prefix server
 | server | `npm run dev` / `npm start` | API with nodemon / production start |
 | server | `npm run dev:memory` | API with in-memory storage |
 | server | `npm run test:coverage` | Jest with a coverage report (fails under the thresholds) |
+| client | `npm test` / `npm run test:coverage` | Vitest once / with a coverage report (fails under the thresholds) |
 | client | `npm run dev` / `npm run build` / `npm run preview` | Vite dev server / production build / preview the build |
 
 ## Usage
@@ -264,21 +265,23 @@ curl "http://localhost:5000/api/plan?today=$(date +%F)&tzOffset=300&days=7" -H "
 
 ## Testing
 
-**183 automated tests, all passing:** 118 API and 65 web.
+**289 automated tests, all passing:** 118 API and 171 web.
 
 | Suite | Tool | Tests | What's covered |
 |---|---|---|---|
 | API integration (`server/tests/api`) | Jest + Supertest | 65 | Every endpoint through the real app: success paths, validation (422), auth (401), ownership (404/422), duplicates (409), malformed JSON, health (200/503), request ids, and **feature interactions**: tasks → plan, settings → plan, focus sessions → plan, tasks + sessions → stats, course delete → tasks |
 | API unit (`server/tests/unit`) | Jest | 53 | Scheduling engine and all three strategies, time-zone day math, stats math and streaks, auth, task ordering, EventBus, repository helpers, error handler |
-| Web (`client/src`) | Vitest + React Testing Library | 65 | Focus timer state machine (every transition), calendar helpers, chart scale, form validation, plan settings dialog, ErrorBoundary, session restore when the server is down, API error handling, login flow, task row |
+| Web unit + component (`client/src`) | Vitest + React Testing Library | 128 | Focus timer state machine (every transition), calendar and date helpers, chart scale, validation, API client interceptors, AuthContext, `useTasks`, course and task forms, register and login pages, plan settings, today's plan, focus chart, ErrorBoundary, session restore when the server is down |
+| Web integration (`client/src/pages`, `App.test.jsx`) | Vitest + React Testing Library | 43 | Every screen with its real hooks, dialogs and toasts (only HTTP mocked): route guards and navigation, tasks add/complete/filter/delete, course delete with its tasks, calendar = plan + tasks + courses, progress, focus timer logging a session |
 
 **Approach.** API tests use the real Express app, middleware and services; only the storage is swapped for in-memory repositories (the Repository pattern), so the suite runs in about 3 seconds with no database. Logic that depends on time (planner, timer, stats) takes `now` as a parameter, so tests never flake around midnight or depend on the CI machine's time zone.
 
-**Coverage (server):** 95 % statements, 79 % branches, 96 % functions, 97 % lines. CI fails if coverage drops below 80/70/80/80.
+**Coverage:** API 95 % statements / 79 % branches / 96 % functions / 97 % lines; web app 92.5 % / 89.6 % / 80.2 % / 92.5 %. CI fails if either drops below its thresholds (API 80/70/80/80, web 85/80/75/85).
 
 ```bash
 npm test                                  # everything
-npm run test:coverage --prefix server     # with a coverage table
+npm run test:coverage --prefix server     # API with a coverage table
+npm run test:coverage --prefix client     # web app with a coverage table
 ```
 
 Every Sprint 3 story was also checked end to end in a real browser (desktop and phone sizes), including a scripted Playwright run of the focus timer with a fake clock. Full strategy, the error-handling test matrix and the final test log: **[docs/TESTING.md](docs/TESTING.md)**. How to track down failures: **[docs/DEBUGGING.md](docs/DEBUGGING.md)**.
@@ -334,7 +337,7 @@ More: **[docs/DEBUGGING.md](docs/DEBUGGING.md)** (symptom table, logs, request i
 ## Known limitations
 
 - **No drag-to-reschedule on the calendar.** The plan is computed, so moving a block by hand would be overwritten. A "pin this block" feature would be needed first.
-- **Not built:** Google Calendar sync (SSS-7) and email reminders (SSS-9). Both need third-party credentials (Google OAuth, an email provider) and were moved to the roadmap.
+- **Not built:** Google Calendar sync (SSS-7) and email reminders (SSS-9). Both need third-party credentials (Google OAuth, an email provider) and were moved to the roadmap ([SPRINTS.md](docs/SPRINTS.md#stories-not-completed)).
 - **Logout is client-side.** A stolen token stays valid until it expires (7 days); there is no server-side revocation list.
 - **The token is stored in `localStorage`.** An httpOnly cookie would be stronger against XSS.
 - **No password reset or email verification** yet.
@@ -358,6 +361,7 @@ More: **[docs/DEBUGGING.md](docs/DEBUGGING.md)** (symptom table, logs, request i
 | [docs/CI_CD.md](docs/CI_CD.md) | Pipeline, setup, monitoring, how automation improves the workflow |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | First deployment and the production verification checklist |
 | [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) | Branching, commits, sprint history, publishing PRs |
+| [docs/SPRINTS.md](docs/SPRINTS.md) | Every user story: acceptance criteria, completion notes, what changed, and why SSS-7 and SSS-9 were moved to the backlog |
 
 ---
 

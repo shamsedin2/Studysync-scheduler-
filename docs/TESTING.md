@@ -1,10 +1,11 @@
 # Testing strategy
 
-**183 automated tests, all passing:** 118 for the API and 65 for the web app. They run on every pull request and every push to `main`, and nothing deploys unless all of them pass ([CI_CD.md](CI_CD.md)).
+**289 automated tests, all passing:** 118 for the API and 171 for the web app. They run on every pull request and every push to `main`, and nothing deploys unless all of them pass ([CI_CD.md](CI_CD.md)).
 
 ```bash
 npm test                                  # everything (from the repo root)
 npm run test:coverage --prefix server     # API tests + coverage table (fails under the thresholds)
+npm run test:coverage --prefix client     # web tests + coverage table (fails under the thresholds)
 npm run test:watch --prefix client        # UI tests in watch mode while developing
 ```
 
@@ -12,9 +13,10 @@ npm run test:watch --prefix client        # UI tests in watch mode while develop
 
 | Level | What it proves | Tools | Count |
 |---|---|---|---|
-| **Unit** | One function or module is correct on its own: the scheduler, strategies, the stats math, the timer state machine, date helpers, validators, the error handler | Jest, Vitest | 53 API-side + 49 client-side |
+| **Unit** | One function or module is correct on its own: the scheduler, strategies, the stats math, the timer state machine, date helpers, validators, the error handler, the API client, AuthContext, the `useTasks` hook | Jest, Vitest | 53 API-side + 73 client-side |
 | **Integration (API)** | Real HTTP requests through the real Express app: middleware, validation, auth, services, the scheduler and repositories working together | Jest + Supertest | 65 |
-| **Component** | React components behave correctly for a user: forms validate, buttons call the right handlers, a crash shows the recovery screen, an unreachable server keeps the session | Vitest + React Testing Library | 16 |
+| **Component** | React components behave correctly for a user: forms validate, buttons call the right handlers, a crash shows the recovery screen, an unreachable server keeps the session | Vitest + React Testing Library | 55 |
+| **Integration (web)** | A whole screen with its real hooks, dialogs, toasts and router: add/complete/delete a task, delete a course with its tasks, browse the calendar, log a focus session. Only the HTTP modules are mocked | Vitest + React Testing Library | 43 |
 | **End-to-end (manual + scripted)** | The whole deployed app works in a real browser | Checklist in [DEPLOYMENT.md](DEPLOYMENT.md#6-verification-checklist-do-this-on-the-live-urls), a Playwright run-through, and the CI/CD smoke test | — |
 
 ### Why the API integration tests need no database
@@ -47,6 +49,11 @@ npm run test:watch --prefix client        # UI tests in watch mode while develop
 | **Tasks + sessions → stats:** completing a task and logging time shows up in today's bar, the weekly totals, the streak and the course row | `stats.api.test.js` |
 | Course delete → tasks (Observer cascade) | `courses.api.test.js`, `tasks.api.test.js` |
 | User isolation across every feature: another user's plan, sessions and stats are empty, and they cannot log time on your task | each API file |
+| **Web: route map + guards + layout:** every protected route sends visitors to login, signed-in users skip login, the sidebar navigates and logs out | `client/src/App.test.jsx` |
+| **Web: tasks screen:** form → API → list stays sorted → toast; completing a task removes it from *To do*; filters come from the URL; delete needs confirmation | `TasksPage.test.jsx` |
+| **Web: courses screen:** delete warns how many tasks go with it, then reloads the tasks the server soft-deleted | `CoursesPage.test.jsx` |
+| **Web: calendar** combines the plan (SSS-5), tasks (SSS-4) and courses (SSS-3): today's block, deadline and load bar land in today's column; next week asks the planner for more days | `CalendarPage.test.jsx` |
+| **Web: focus timer → sessions API:** start, pause, resume and *Finish & log* send the right minutes for the preselected task (fake clock) | `FocusPage.test.jsx` |
 
 ### Error handling and invalid input
 
@@ -68,6 +75,12 @@ Every endpoint has failure-path tests, not only the success case:
 | Client: 500 from the API | message ends with "(ref <id>)" | `client.test.js` |
 | Client: 502/503/504 from a gateway (API down) | "The server is unavailable right now…" | `client.test.js` |
 | Client: API unreachable on page load | session kept, "Can't reach StudySync" screen, retry works; only a 401 logs out | `RouteGuards.test.jsx` |
+| Client: duplicate email / course name (409) | message shown next to the field, dialog stays open | `RegisterPage.test.jsx`, `CourseFormModal.test.jsx` |
+| Client: wrong password (401 on `/auth/login`) | generic error, user is **not** treated as logged out | `client.interceptors.test.js` |
+| Client: 401 on any other request | session ends, back to login | `client.interceptors.test.js`, `AuthContext.test.jsx` |
+| Client: load fails (timeout / 503) | error with a working *Try again* | `TasksPage.test.jsx`, `ProgressPage.test.jsx` |
+| Client: save fails (completing a task, deleting a course, logging focus time) | error toast, nothing removed from the screen | `TasksPage.test.jsx`, `CoursesPage.test.jsx`, `FocusPage.test.jsx` |
+| Client: estimated hours 0, 500 or empty | inline error, no request sent | `TaskFormModal.test.jsx` |
 
 ## Coverage
 
@@ -76,7 +89,14 @@ npm run test:coverage --prefix server
 All files  | 94.95 % statements | 79.36 % branches | 95.69 % functions | 97.17 % lines
 ```
 
-`server/package.json` sets **coverage thresholds** (80 % statements, 70 % branches, 80 % functions, 80 % lines). If coverage drops below them, CI fails, so test debt cannot build up unnoticed. The HTML report is uploaded as the `api-coverage` artifact on every CI run (Actions → run → *Artifacts*).
+```
+npm run test:coverage --prefix client
+All files  | 92.5 % statements | 89.6 % branches | 80.2 % functions | 92.5 % lines
+```
+
+Both apps have **coverage thresholds** that fail CI: the API at 80/70/80/80 (in `server/package.json`) and the web app at 85/80/75/85 (in `client/vite.config.js`). Before Sprint 3's test expansion the web app only had tests for helpers and a few components; every screen now has an integration test.
+
+`server/package.json` sets **coverage thresholds** (80 % statements, 70 % branches, 80 % functions, 80 % lines). If coverage drops below them, CI fails, so test debt cannot build up unnoticed. The HTML reports are uploaded as the `api-coverage` and `web-coverage` artifacts on every CI run (Actions → run → *Artifacts*).
 
 ## Meaningful failures
 
