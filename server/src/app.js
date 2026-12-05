@@ -12,6 +12,8 @@ const { createPlanRouter } = require('./routes/planRoutes');
 const { createSessionRouter } = require('./routes/sessionRoutes');
 const { createStatsRouter } = require('./routes/statsRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const requestId = require('./middleware/requestId');
+const { version } = require('../package.json');
 
 /**
  * Application factory.
@@ -21,8 +23,11 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
  * production server.js passes Mongoose-backed repositories, while the test
  * suite passes in-memory repositories, so API tests run in milliseconds with
  * no database.
+ *
+ * `healthCheck` is an optional async function reporting dependencies, e.g.
+ * `{ database: 'up' }`. server.js passes one that checks MongoDB.
  */
-function createApp({ config = defaultConfig, repositories }) {
+function createApp({ config = defaultConfig, repositories, healthCheck = async () => ({}) }) {
   if (!repositories) throw new Error('createApp requires repositories');
 
   const app = express();
@@ -43,12 +48,44 @@ function createApp({ config = defaultConfig, repositories }) {
       },
     })
   );
+  app.use(requestId);
   app.use(express.json({ limit: '100kb' }));
-  if (config.env === 'development') app.use(morgan('dev'));
 
-  // --- Health check (used by Render and the keep-alive ping) ---
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'studysync-api', time: new Date().toISOString() });
+  // --- Request logging (basic monitoring) ---
+  // Development: colourful one-liners. Production: one line per request with
+  // status, duration and request id, readable in Render's log stream. Health
+  // checks are skipped so the uptime monitor does not flood the logs.
+  morgan.token('id', (req) => req.id);
+  if (config.env === 'development') app.use(morgan('dev'));
+  if (config.env === 'production') {
+    app.use(
+      morgan(':date[iso] :id :method :url :status :response-time ms', {
+        skip: (req) => req.path === '/api/health',
+      })
+    );
+  }
+
+  // --- Health check (Render health check + GitHub Actions uptime monitor) ---
+  // 200 when every dependency is up, 503 otherwise, so monitors can alert.
+  app.get('/api/health', async (_req, res) => {
+    let checks;
+    try {
+      checks = await healthCheck();
+    } catch {
+      checks = { database: 'down' };
+    }
+    const healthy = Object.values(checks).every((state) => state === 'up');
+    res.status(healthy ? 200 : 503).json({
+      status: healthy ? 'ok' : 'degraded',
+      service: 'studysync-api',
+      version,
+      // Render sets RENDER_GIT_COMMIT; the CD smoke test waits for this to
+      // equal the commit it just deployed (.github/workflows/ci.yml)
+      commit: process.env.RENDER_GIT_COMMIT || 'local',
+      uptimeSeconds: Math.round(process.uptime()),
+      checks,
+      time: new Date().toISOString(),
+    });
   });
 
   // --- Feature routes ---

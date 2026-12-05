@@ -12,7 +12,7 @@ function notFoundHandler(req, _res, next) {
  * Unexpected errors are logged and hidden behind a generic message so that
  * stack traces and internals never leak to the client (NFR-2).
  */
-function errorHandler(err, _req, res, _next) {
+function errorHandler(err, req, res, _next) {
   let error = err;
 
   // Malformed JSON body sent by the client
@@ -34,13 +34,16 @@ function errorHandler(err, _req, res, _next) {
   const isOperational = Boolean(error.isOperational);
 
   if (!isOperational) {
-    console.error('Unexpected error:', err);
+    // Full detail goes to the server log only, tagged with the request id
+    console.error(`[${req.id || '-'}] Unexpected error on ${req.method} ${req.originalUrl}:`, err);
   }
 
   res.status(statusCode).json({
     error: {
       message: isOperational ? error.message : 'Something went wrong. Please try again.',
       ...(error.details ? { details: error.details } : {}),
+      // Lets a user quote an id that matches the log line (docs/DEBUGGING.md)
+      ...(!isOperational && req.id ? { requestId: req.id } : {}),
     },
   });
 }
