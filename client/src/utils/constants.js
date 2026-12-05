@@ -22,3 +22,22 @@ export const PRIORITIES = [
   { value: 'medium', label: 'Medium' },
   { value: 'low', label: 'Low' },
 ];
+
+/** Study-plan strategies (SSS-5). Ids match the API's Strategy objects. */
+export const PLAN_STRATEGIES = [
+  {
+    value: 'balanced',
+    label: 'Balanced',
+    description: 'A little of each task every day, spread evenly until it is due.',
+  },
+  {
+    value: 'deadline',
+    label: 'Deadline first',
+    description: 'Finish whatever is due soonest before starting the next thing.',
+  },
+  {
+    value: 'priority',
+    label: 'Priority first',
+    description: 'High-priority work gets your hours first, then by due date.',
+  },
+];
