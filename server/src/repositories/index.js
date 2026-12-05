@@ -17,7 +17,12 @@ function createMongooseRepositories() {
 function createInMemoryRepositories() {
   return {
     userRepository: new InMemoryRepository({
-      defaults: { availableHoursPerDay: 4, remindersEnabled: true, googleTokens: null },
+      defaults: {
+        availableHoursPerDay: 4,
+        planStrategy: 'balanced',
+        remindersEnabled: true,
+        googleTokens: null,
+      },
       uniqueFields: ['email'],
     }),
     courseRepository: new InMemoryRepository({ defaults: { deletedAt: null } }),

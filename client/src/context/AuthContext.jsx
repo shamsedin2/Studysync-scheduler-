@@ -61,6 +61,12 @@ export function AuthProvider({ children }) {
       isAuthenticated: status === 'authenticated',
       login: async (credentials) => startSession(await authApi.login(credentials)),
       register: async (details) => startSession(await authApi.register(details)),
+      /** Saves profile/plan settings and updates every component reading `user`. */
+      updateProfile: async (changes) => {
+        const updated = await authApi.updateMe(changes);
+        setUser(updated);
+        return updated;
+      },
       logout,
     }),
     [user, status, startSession, logout]
