@@ -1,6 +1,6 @@
 # CI/CD pipeline
 
-StudySync is tested and deployed by GitHub Actions. **Production only ever receives a commit that passed lint, all 183 tests and a production build.** Neither Render nor Vercel deploys on its own.
+StudySync is tested and deployed by GitHub Actions. **Production only ever receives a commit that passed lint, all 289 tests and a production build.** Neither Render nor Vercel deploys on its own.
 
 | File | Purpose |
 |---|---|
@@ -38,7 +38,7 @@ StudySync is tested and deployed by GitHub Actions. **Production only ever recei
 | Job | Runs on | Steps |
 |---|---|---|
 | **API — lint & test** | every PR and push | `npm ci` → ESLint → Jest unit + integration tests with coverage (fails under thresholds) → uploads the coverage report as an artifact |
-| **Web — lint, test & build** | every PR and push | `npm ci` → ESLint → Vitest → `vite build` (catches import and build errors) |
+| **Web — lint, test & build** | every PR and push | `npm ci` → ESLint → Vitest unit, component and page-integration tests with coverage (fails under thresholds) → uploads the `web-coverage` report → `vite build` (catches import and build errors) |
 | **Deploy API → Render** | push to `main` only, after both test jobs pass | `POST` to the Render deploy hook with `&ref=<sha>`, so Render deploys *exactly* the commit that was tested, even if newer commits have landed since |
 | **Deploy web → Vercel** | push to `main` only, after both test jobs pass | `vercel pull` (production settings and `VITE_API_URL`) → `vercel build --prod` → `vercel deploy --prebuilt --prod`. The artifact that was built is the one that ships |
 | **Smoke test production** | after both deploys | Polls `/api/health` for up to 10 min until it returns `"status":"ok"` **and** `"commit":"<this sha>"`, then checks that `/` and `/dashboard` return the SPA |

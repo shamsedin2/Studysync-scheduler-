@@ -28,6 +28,8 @@ BRANCHES=(
   "chore/sprint-3-hardening|Sprint 3: CI/CD pipeline, monitoring and error handling|11-chore-sprint-3-hardening.md"
   "docs/sprint-3-documentation|Sprint 3: documentation|12-docs-sprint-3-documentation.md"
   "fix/keep-session-when-offline|Fix: keep the session when the server is unreachable|13-fix-keep-session-when-offline.md"
+  "test/frontend-coverage|Sprint 3: web tests for every screen and coverage in CI|14-test-frontend-coverage.md"
+  "docs/final-sprint-3-docs|Sprint 3: user-story history and final docs|15-docs-final-sprint-3-docs.md"
 )
 
 command -v gh >/dev/null || { echo "GitHub CLI (gh) is not installed: https://cli.github.com"; exit 1; }
