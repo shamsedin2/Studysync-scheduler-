@@ -21,3 +21,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Vercel CLI link (contains project ids; created by `vercel link`)
+.vercel/
