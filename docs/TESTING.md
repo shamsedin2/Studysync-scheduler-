@@ -127,3 +127,28 @@ Before release, every Sprint 3 story was exercised in a real browser (Chrome, de
 **Cause.** `AuthContext` restored the session with `authApi.me()` and called `logout()` on *any* failure, treating a network error the same as an expired token.
 
 **Fix** (`fix/keep-session-when-offline`). Only a **401** logs the user out. Network errors, timeouts and 5xx set a new `'unreachable'` status: the token is kept, and the route guards show a screen with *Try again* and *Log out*. Gateway 5xx responses without an API error body now read "The server is unavailable right now" instead of "Request failed (500)". Three regression tests in `RouteGuards.test.jsx` lock this in: valid token → page, 401 → login with the token removed, unreachable → token kept → retry succeeds.
+
+## Final acceptance run
+
+On 5 December 2026 every user story was run end to end by [`scripts/acceptance_test.py`](../scripts/acceptance_test.py), a Playwright script that drives Chrome through the app like a student would. It ran against the production build and the in-memory API, and covers sign-up, login, courses, tasks, the study plan, the calendar, the focus timer, progress, error cases and the phone layout. Each check names the story it proves. When a check fails, the script prints why and saves a screenshot.
+
+| Area | Checks | Result |
+|---|---|---|
+| Routing | Landing page loads · `/dashboard` while logged out redirects to `/login` · unknown URL shows the not-found page | Pass |
+| SSS-1 Create an account | Invalid email, short password and mismatched confirmation show field errors · valid sign-up opens the dashboard · duplicate email rejected with a clear message | Pass |
+| SSS-2 Log in | Wrong password shows one generic error · correct login opens the dashboard · session survives a reload · log out | Pass |
+| SSS-3 Courses | Add · empty name rejected · edit · delete also removes that course's tasks | Pass |
+| SSS-4 Tasks | Missing title/due date and negative hours rejected · listed in due-date order · mark complete · filter by course | Pass |
+| SSS-5 / 6 / 8 / 10 | Today's plan shows blocks · calendar shows blocks and changes week · focus timer starts, pauses, resumes · progress tiles render | Pass |
+| Phone (375 px) | No page scrolls sideways (all 10 routes measured) | **Failed, then fixed** (see below) |
+| Console | No uncaught JavaScript errors | Pass |
+
+**Result: 24 of 24 checks pass.**
+
+### Second bug found: dashboard wider than a phone screen
+
+**Symptom.** At 375 px the dashboard was 750 px wide, so the whole page scrolled sideways.
+
+**Cause.** Below 1080 px the dashboard grid uses one `1fr` column. A `1fr` track can't shrink below its content's minimum width, so the 7-day strip (7 × 92 px on phones) widened the page instead of scrolling inside its card as intended.
+
+**Fix** (`fix/mobile-week-strip`). The column is `minmax(0, 1fr)` and `.week-strip` has `min-width: 0`, so the strip scrolls inside its card. The acceptance script's phone check now guards against this regression.

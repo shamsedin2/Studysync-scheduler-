@@ -287,6 +287,8 @@ npm run test:coverage --prefix server     # API with a coverage table
 npm run test:coverage --prefix client     # web app with a coverage table
 ```
 
+**End-to-end acceptance:** `scripts/acceptance_test.py` drives Chrome through every user story, error case and the phone layout (24 checks, all passing; see [TESTING.md](docs/TESTING.md#final-acceptance-run)).
+
 Every Sprint 3 story was also checked end to end in a real browser (desktop and phone sizes), including a scripted Playwright run of the focus timer with a fake clock. Full strategy, the error-handling test matrix and the final test log: **[docs/TESTING.md](docs/TESTING.md)**. How to track down failures: **[docs/DEBUGGING.md](docs/DEBUGGING.md)**.
 
 ## CI/CD and deployment

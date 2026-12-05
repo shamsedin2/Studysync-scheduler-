@@ -24,3 +24,4 @@ Thumbs.db
 
 # Vercel CLI link (contains project ids; created by `vercel link`)
 .vercel/
+scripts/acceptance-shots/
