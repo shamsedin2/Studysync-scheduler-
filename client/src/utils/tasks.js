@@ -32,3 +32,12 @@ export const formatHours = (hours) => `${Number(hours.toFixed(1))} h`;
 
 /** "1 task" / "3 tasks" */
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+/** 25 → "25 min", 90 → "1 h 30 min", 120 → "2 h" */
+export function formatMinutes(total) {
+  const minutes = Math.round(total);
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
