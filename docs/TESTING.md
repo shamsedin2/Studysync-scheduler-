@@ -1,0 +1,98 @@
+# Testing strategy
+
+**179 automated tests, all passing:** 118 for the API and 61 for the web app. They run on every pull request and every push to `main`, and nothing deploys unless all of them pass ([CI_CD.md](CI_CD.md)).
+
+```bash
+npm test                                  # everything (from the repo root)
+npm run test:coverage --prefix server     # API tests + coverage table (fails under the thresholds)
+npm run test:watch --prefix client        # UI tests in watch mode while developing
+```
+
+## The test pyramid
+
+| Level | What it proves | Tools | Count |
+|---|---|---|---|
+| **Unit** | One function or module is correct on its own: the scheduler, strategies, the stats math, the timer state machine, date helpers, validators, the error handler | Jest, Vitest | 53 API-side + 50 client-side |
+| **Integration (API)** | Real HTTP requests through the real Express app: middleware, validation, auth, services, the scheduler and repositories working together | Jest + Supertest | 65 |
+| **Component** | React components behave correctly for a user: forms validate, buttons call the right handlers, a crash shows the recovery screen | Vitest + React Testing Library | 11 |
+| **End-to-end (manual + scripted)** | The whole deployed app works in a real browser | Checklist in [DEPLOYMENT.md](DEPLOYMENT.md#6-verification-checklist-do-this-on-the-live-urls), a Playwright run-through, and the CI/CD smoke test | — |
+
+### Why the API integration tests need no database
+
+`createApp()` receives its repositories as a dependency. In tests it gets `InMemoryRepository` instances that implement the same interface as `MongooseRepository` (the Repository pattern, [ARCHITECTURE.md §3.3](ARCHITECTURE.md#33-repository-serversrcrepositories)). The integration tests still exercise everything else for real: routing, JWT auth, express-validator, services, the EventBus cascade and the scheduler. The full suite runs in about 3 seconds with no network access. `tests/unit/mongooseRepository.test.js` covers the Mongoose-specific translation (ids, invalid ObjectIds).
+
+## What is covered
+
+### Critical business logic (unit)
+
+| Area | File | Highlights |
+|---|---|---|
+| Scheduling engine | `server/tests/unit/planner.test.js` (18) | Never exceeds daily capacity; never schedules after the last study day; the noon cut-off for the due day; time-zone handling; overdue work first under every strategy; shortfall warnings; logged time is subtracted; totals add up |
+| Strategies | same file | Deadline-first vs priority-first pick different tasks for the same day; balanced spreads 6 h as 2+2+2 while deadline-first front-loads it; every strategy has the same interface |
+| Day arithmetic | `dayKeys.test.js` (5) | Impossible dates rejected (`2026-02-31`), month and year rollover, local day and hour from a UTC instant |
+| Progress stats | `statsService.test.js` (6) | Zero-filled days, local-day bucketing, rolling week vs last week, streak rules, per-course totals |
+| Auth | `authService.test.js` (8) | bcrypt hashing, generic login errors, constant-time login, no password hash in output |
+| Tasks | `taskService.test.js` (7) | Due-date ordering, mass-assignment protection, cascade delete through the EventBus |
+| Error handler | `errorHandler.test.js` (3) | 500s hide internals (even a leaked connection string) but carry the request id; 409/400 mapping |
+| Focus timer | `client/src/features/focus/timerMachine.test.js` (14) | Every state transition; illegal events ignored; absolute end time (no drift); long break every N periods; "finish early" logs whole minutes; under a minute logs nothing |
+| Calendar | `client/src/utils/calendar.test.js` (5) | Monday-start weeks, today/past flags, blocks and deadlines on the right local day, plan length capped at 60 days |
+
+### Feature interactions (integration)
+
+| Interaction | Test |
+|---|---|
+| Tasks → plan: completed and deleted tasks drop out of the plan | `plan.api.test.js` |
+| Settings → plan: saved hours/day and strategy change the plan; a query parameter overrides them | `plan.api.test.js` |
+| **Focus sessions → plan:** logging 50 min on a 2 h task leaves 1.5 h in the plan; logging the rest removes it | `sessions.api.test.js` |
+| **Tasks + sessions → stats:** completing a task and logging time shows up in today's bar, the weekly totals, the streak and the course row | `stats.api.test.js` |
+| Course delete → tasks (Observer cascade) | `courses.api.test.js`, `tasks.api.test.js` |
+| User isolation across every feature: another user's plan, sessions and stats are empty, and they cannot log time on your task | each API file |
+
+### Error handling and invalid input
+
+Every endpoint has failure-path tests, not only the success case:
+
+| Situation | Expected | Example test |
+|---|---|---|
+| No or invalid JWT | 401 | every API file's first test |
+| Invalid fields | 422 with one message per field | `plan` (bad date, offset, days, strategy), `sessions` (minutes 0, 12.5 or 241; bad task id; bad start time), `stats`, `auth/me` |
+| Logical errors | 422 | session starting in the future; logging time on someone else's or a deleted task |
+| Empty update | 400 | `PATCH /api/auth/me` with `{}` |
+| Mass assignment | ignored | `PATCH /api/auth/me` cannot change email or password hash |
+| Malformed JSON | 400 | `auth.api.test.js` |
+| Database down | `/api/health` 503 | `health.api.test.js` |
+| Unexpected exception | generic 500 + request id, details only in the log | `errorHandler.test.js` |
+| Client: out-of-range form input | inline error, no request sent | `PlanSettingsModal.test.jsx`, `validation.test.js` |
+| Client: server field errors | shown next to the field | `PlanSettingsModal.test.jsx` |
+| Client: render crash | recovery screen instead of a blank page | `ErrorBoundary.test.jsx` |
+| Client: 500 from the API | message ends with "(ref <id>)" | `client.test.js` |
+
+## Coverage
+
+```
+npm run test:coverage --prefix server
+All files  | 94.95 % statements | 79.36 % branches | 95.69 % functions | 97.17 % lines
+```
+
+`server/package.json` sets **coverage thresholds** (80 % statements, 70 % branches, 80 % functions, 80 % lines). If coverage drops below them, CI fails, so test debt cannot build up unnoticed. The HTML report is uploaded as the `api-coverage` artifact on every CI run (Actions → run → *Artifacts*).
+
+## Meaningful failures
+
+Tests are written so a failure explains itself:
+
+- Test names state the rule: *"never plans a task after its last study day"*, not *"test 3"*.
+- Assertions compare whole, readable values, e.g. `expect(days['2026-11-16']).toEqual({ Project: 2 })`, so the diff shows exactly which day got which hours.
+- Time-dependent logic takes `now` as a parameter (planner, timer, stats), so tests never flake around midnight or depend on the time zone of the CI machine.
+- Every API test builds a fresh app and an empty in-memory database, so tests cannot leak state into each other and can run in any order.
+
+## Final application testing (Sprint 3)
+
+Before release, every Sprint 3 story was exercised in a real browser (Chrome, desktop 1440 px and phone 390 px) against the running API with seeded data:
+
+| Story | Acceptance check | Result |
+|---|---|---|
+| SSS-5 Study plan | Today's plan lists blocks within the daily limit; overdue work comes first; the warning names tasks that can't fit; changing settings re-plans immediately | Pass |
+| SSS-6 Weekly calendar | Monday–Sunday with blocks and deadlines on the right days; previous/next week; stacked layout on phones | Pass |
+| SSS-8 Focus timer | "Focus" from the plan preselects the task; countdown in the tab title; a finished 25-min period logs and the task's logged time updates; switches to a break | Pass (Playwright run with a fake clock) |
+| SSS-10 Progress | Tiles show week-over-week change; chart tooltips on hover and keyboard focus; table view; per-course table; 30-day toggle | Pass |
+| Edge cases | No courses (onboarding), no sessions (empty chart state), a task larger than the time available (warning), a session under 1 minute (not logged), API down ("Cannot reach the server") | Pass |
