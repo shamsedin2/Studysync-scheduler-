@@ -1,12 +1,26 @@
-name: CI
+name: CI/CD
 
-# Runs lint + tests on every push and pull request so broken code never
-# reaches main (and therefore never auto-deploys to Vercel/Render).
+# Continuous integration + continuous deployment (docs/CI_CD.md)
+#
+#   pull request → main : lint, test and build both apps. Must pass to merge.
+#   push to main        : the same checks, then deploy the API (Render) and the
+#                         web app (Vercel), then smoke-test production.
+#
+# Nothing reaches production unless every test passed on that exact commit.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button for a manual redeploy
+
+# A newer push to the same branch cancels the older run; deploys never overlap.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   server:
@@ -24,7 +38,15 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm run test:coverage
+      - name: Unit + API integration tests (with coverage)
+        run: npm run test:coverage -- --ci
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-coverage
+          path: server/coverage
+          retention-days: 14
 
   client:
     name: Web — lint, test & build
@@ -43,3 +65,84 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  deploy-api:
+    name: Deploy API → Render
+    needs: [server, client]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Trigger Render deploy of this exact commit
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        # The hook URL already contains ?key=…; ref pins the deploy to the tested SHA
+        run: curl --fail --silent --show-error -X POST "${RENDER_DEPLOY_HOOK_URL}&ref=${GITHUB_SHA}"
+      - name: Skip (secret not configured)
+        if: env.RENDER_DEPLOY_HOOK_URL == ''
+        run: echo "::warning::RENDER_DEPLOY_HOOK_URL is not set, so the API was not deployed. See docs/CI_CD.md."
+
+  deploy-web:
+    name: Deploy web → Vercel
+    needs: [server, client]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: env.VERCEL_TOKEN != ''
+        with:
+          node-version: 20
+      - name: Install Vercel CLI
+        if: env.VERCEL_TOKEN != ''
+        run: npm install --global vercel@latest
+      - name: Pull production settings and env vars (VITE_API_URL)
+        if: env.VERCEL_TOKEN != ''
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Build
+        if: env.VERCEL_TOKEN != ''
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+      - name: Deploy the prebuilt output
+        if: env.VERCEL_TOKEN != ''
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Skip (secrets not configured)
+        if: env.VERCEL_TOKEN == ''
+        run: echo "::warning::VERCEL_TOKEN is not set, so the web app was not deployed. See docs/CI_CD.md."
+
+  smoke-test:
+    name: Smoke test production
+    needs: [deploy-api, deploy-web]
+    runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ vars.API_URL }}
+      WEB_URL: ${{ vars.WEB_URL }}
+    steps:
+      - name: Wait for the API to serve this commit and report healthy
+        if: env.API_URL != ''
+        # Render builds take a few minutes and the free tier may be asleep:
+        # poll /api/health for up to 10 minutes until it reports our commit.
+        run: |
+          for attempt in $(seq 1 40); do
+            body=$(curl --silent --max-time 60 "$API_URL/api/health" || true)
+            echo "attempt $attempt: $body"
+            if echo "$body" | grep -q '"status":"ok"' && echo "$body" | grep -q "\"commit\":\"$GITHUB_SHA\""; then
+              echo "API is healthy on $GITHUB_SHA"; exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::API did not become healthy on $GITHUB_SHA within 10 minutes"; exit 1
+      - name: Check the web app loads
+        if: env.WEB_URL != ''
+        run: |
+          curl --fail --silent --show-error --max-time 30 "$WEB_URL" | grep -q '<div id="root">'
+          curl --fail --silent --show-error --max-time 30 "$WEB_URL/dashboard" | grep -q '<div id="root">'
+          echo "Web app is up (including SPA deep links)"
+      - name: Skip (URLs not configured)
+        if: env.API_URL == '' || env.WEB_URL == ''
+        run: echo "::warning::Set repository variables API_URL and WEB_URL to enable smoke tests. See docs/CI_CD.md."

@@ -10,7 +10,9 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeploy: true
+    # Deploys are triggered by GitHub Actions (deploy hook) only after lint,
+    # tests and build pass. See docs/CI_CD.md.
+    autoDeploy: false
     envVars:
       - key: NODE_ENV
         value: production

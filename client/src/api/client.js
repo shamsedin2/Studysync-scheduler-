@@ -40,7 +40,11 @@ export function toApiError(error) {
 
   if (error.response) {
     const { status, data } = error.response;
-    const message = data?.error?.message || `Request failed (${status})`;
+    const base = data?.error?.message || `Request failed (${status})`;
+    // Server errors carry a request id that matches the API log line; showing
+    // it lets a user report a problem we can actually find (docs/DEBUGGING.md).
+    const requestId = data?.error?.requestId;
+    const message = requestId ? `${base} (ref ${requestId})` : base;
     return new ApiError(message, { status, details: data?.error?.details || null });
   }
 
