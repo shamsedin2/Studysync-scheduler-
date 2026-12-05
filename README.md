@@ -6,9 +6,10 @@ StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Expr
 
 | | |
 |---|---|
-| **Live app** | `https://<your-vercel-app>.vercel.app` ← replace after deploying ([guide](docs/DEPLOYMENT.md)) |
-| **API health** | `https://<your-render-service>.onrender.com/api/health` |
+| **Live app** | [studysync-scheduler.vercel.app](https://studysync-scheduler.vercel.app) |
+| **API** | Express API on Render, health check at `/api/health` ([deployment guide](docs/DEPLOYMENT.md)) |
 | **Jira board** | [SSS backlog & sprint board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog) · story-by-story notes in [docs/SPRINTS.md](docs/SPRINTS.md) |
+| **Source code** | [github.com/shamsedin2/Studysync-scheduler-](https://github.com/shamsedin2/Studysync-scheduler-) · [pull requests](https://github.com/shamsedin2/Studysync-scheduler-/pulls?q=is%3Apr) |
 | **Author** | Shamseldin Adam, Holy Family University |
 | **Version** | 1.0.0 (Sprint 3 release) |
 
@@ -38,16 +39,18 @@ StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Expr
 
 ## Features
 
-| Sprint | Story | Feature | Acceptance criteria met |
+| Sprint | Story (Jira) | Feature | Acceptance criteria met |
 |---|---|---|---|
-| 1 | **SSS-1** | Create an account | Email + 8-character password creates an account and opens the dashboard · duplicate emails rejected · passwords hashed with bcrypt |
-| 1 | **SSS-2** | Log in and stay logged in | Valid credentials return a JWT · one generic error for wrong credentials · session lasts 7 days |
-| 1 | **SSS-3** | Manage courses | Create, edit and delete courses with name, color and credit hours · shown on the dashboard and as task filters |
-| 1 | **SSS-4** | Manage tasks | Title, course, type, due date, priority and estimated hours · listed in due-date order · mark complete · validated before saving |
-| 3 | **SSS-5** | Automatic study plan | Remaining hours of every open task are split into daily blocks before the deadline · never more than your hours per day · overdue work first · warns when a task can't fit · three strategies (Balanced, Deadline first, Priority first) |
-| 3 | **SSS-6** | Weekly calendar | Monday–Sunday view of study blocks and deadlines · daily load vs capacity · browse weeks · stacked layout on phones |
-| 3 | **SSS-8** | Focus timer | Pomodoro focus and break periods · pick the task you're working on · finished periods are logged and reduce that task's remaining planned hours · finish early, pause, skip break |
-| 3 | **SSS-10** | Progress charts | Focus time and tasks completed this week vs last week · study streak · daily focus chart · progress per course |
+| 1 | **SSS-1** ([SSS-68](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-68)) | Create an account | Email + 8-character password creates an account and opens the dashboard · duplicate emails rejected · passwords hashed with bcrypt |
+| 1 | **SSS-2** ([SSS-69](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-69)) | Log in and stay logged in | Valid credentials return a JWT · one generic error for wrong credentials · session lasts 7 days |
+| 1 | **SSS-3** ([SSS-70](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-70)) | Manage courses | Create, edit and delete courses with name, color and credit hours · shown on the dashboard and as task filters |
+| 1 | **SSS-4** ([SSS-71](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-71)) | Manage tasks | Title, course, type, due date, priority and estimated hours · listed in due-date order · mark complete · validated before saving |
+| 2 | **SSS-5** ([SSS-72](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-72)) | Automatic study plan | Remaining hours of every open task are split into daily blocks before the deadline · never more than your hours per day · overdue work first · warns when a task can't fit · three strategies (Balanced, Deadline first, Priority first) |
+| 2 | **SSS-6** ([SSS-73](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-73)) | Weekly calendar | Monday–Sunday view of study blocks and deadlines · daily load vs capacity · browse weeks · stacked layout on phones |
+| 2 | **SSS-8** ([SSS-75](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-75)) | Focus timer | Pomodoro focus and break periods · pick the task you're working on · finished periods are logged and reduce that task's remaining planned hours · finish early, pause, skip break |
+| 3 | **SSS-10** ([SSS-77](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-77)) | Progress charts | Focus time and tasks completed this week vs last week · study streak · daily focus chart · progress per course |
+
+Story numbers in this repo (SSS-1 to SSS-10) are the working keys used in branch names and commits. The same stories are SSS-68 to SSS-77 on the Jira board; the full mapping is in [docs/SPRINTS.md](docs/SPRINTS.md#jira-key-mapping).
 
 Also included:
 
