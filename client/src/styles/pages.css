@@ -325,6 +325,7 @@
 }
 .week-strip {
   grid-column: 1 / -1;
+  min-width: 0; /* let .week-days scroll horizontally on narrow screens */
 }
 .week-days {
   list-style: none;
@@ -482,7 +483,10 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
   .dash-grid {
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr), not 1fr: a plain 1fr track can't shrink below its
+       content's min-content width, so the 7-day strip (7 x 92 px on phones)
+       would widen the whole page instead of scrolling inside its card. */
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 760px) {
