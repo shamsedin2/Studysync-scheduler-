@@ -420,3 +420,228 @@
     transition: none;
   }
 }
+
+/* ---------- Progress (SSS-10) ---------- */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat-tile {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 16px 18px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-panel);
+}
+.stat-label {
+  font-size: var(--step--1);
+  font-weight: 650;
+  color: var(--text-muted);
+}
+.stat-value {
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-delta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.stat-delta.is-up {
+  color: #12644e;
+}
+.stat-delta.is-down {
+  color: var(--warn);
+}
+.page > .panel + .panel {
+  margin-top: 18px;
+}
+
+.chart {
+  position: relative;
+}
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+.chart-grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.chart-axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart-tick {
+  font-size: 11px;
+  fill: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.chart-tick.is-today {
+  fill: var(--text);
+  font-weight: 700;
+}
+.chart-value {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text);
+}
+.chart-bar {
+  fill: var(--ink);
+  transition: fill 0.15s;
+}
+.chart-col {
+  cursor: default;
+  outline: none;
+}
+.chart-col.is-active .chart-bar {
+  fill: var(--ink-soft);
+}
+.chart-col:focus-visible rect {
+  stroke: var(--highlighter);
+  stroke-width: 2;
+}
+.chart-tooltip {
+  position: absolute;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 1px;
+  min-width: 110px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--step--1);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.chart-tooltip strong {
+  font-size: var(--step-0);
+}
+.chart-tooltip span {
+  color: var(--text-muted);
+}
+.chart-table {
+  margin-top: 10px;
+  font-size: var(--step--1);
+}
+.chart-table summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--ink-soft);
+  width: max-content;
+}
+.chart-table table,
+.course-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.chart-table table {
+  margin-top: 8px;
+  max-width: 420px;
+}
+.chart-table th,
+.chart-table td,
+.course-table th,
+.course-table td {
+  padding: 8px 10px 8px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--grid);
+  font-variant-numeric: tabular-nums;
+}
+.course-table thead th,
+.chart-table thead th {
+  font-size: var(--step--1);
+  font-weight: 650;
+  color: var(--text-muted);
+}
+.course-table tbody th {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.course-table .num {
+  text-align: right;
+  padding-right: 0;
+}
+.course-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 8px;
+  background: var(--c);
+}
+.inline-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 140px;
+}
+.inline-bar .progress,
+.inline-bar .hbar {
+  flex: 1;
+  max-width: 180px;
+}
+.inline-bar .progress > span {
+  background: var(--c);
+}
+.inline-bar > span:last-child {
+  min-width: 4.5em;
+  font-size: var(--step--1);
+}
+.hbar {
+  display: block;
+  height: 10px;
+}
+.hbar > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--c);
+}
+@media (max-width: 980px) {
+  .stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .course-table thead {
+    display: none;
+  }
+  .course-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--grid);
+  }
+  .course-table th,
+  .course-table td {
+    border: 0;
+    padding: 4px 0;
+  }
+  .course-table tbody th {
+    grid-column: 1 / -1;
+  }
+  .course-table td.num {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .course-table td.num::before {
+    content: attr(data-label) ': ';
+  }
+}
+.panel-head {
+  flex-wrap: wrap;
+}
+.status-tabs button {
+  white-space: nowrap;
+}

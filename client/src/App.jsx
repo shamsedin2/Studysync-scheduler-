@@ -11,6 +11,7 @@ import CoursesPage from './pages/CoursesPage';
 import TasksPage from './pages/TasksPage';
 import CalendarPage from './pages/CalendarPage';
 import FocusPage from './pages/FocusPage';
+import ProgressPage from './pages/ProgressPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 /**
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/tasks" element={<TasksPage />} />
               <Route path="/calendar" element={<CalendarPage />} />
               <Route path="/focus" element={<FocusPage />} />
+              <Route path="/progress" element={<ProgressPage />} />
             </Route>
           </Route>
 
