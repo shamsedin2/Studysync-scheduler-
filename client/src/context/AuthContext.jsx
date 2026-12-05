@@ -9,6 +9,9 @@ import { TOKEN_KEY, onUnauthorized } from '../api/client';
  *   'checking'        → validating a saved token on first load
  *   'authenticated'   → user is logged in
  *   'anonymous'       → no valid session
+ *   'unreachable'     → a saved token exists but the server could not be
+ *                       reached to check it (outage or cold start). The token
+ *                       is KEPT: only a real 401 from the server logs out.
  *
  * The token lives in localStorage so the session survives refreshes and
  * browser restarts; the server sets it to expire after 7 days (SSS-2).
@@ -17,6 +20,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [restoreError, setRestoreError] = useState(null);
   const [status, setStatus] = useState(() =>
     localStorage.getItem(TOKEN_KEY) ? 'checking' : 'anonymous'
   );
@@ -48,7 +52,16 @@ export function AuthProvider({ children }) {
         setUser(me);
         setStatus('authenticated');
       })
-      .catch(() => !cancelled && logout());
+      .catch((error) => {
+        if (cancelled) return;
+        if (error?.status === 401) {
+          logout(); // expired or revoked token
+        } else {
+          // Network error / timeout / 5xx: keep the session and let the user retry
+          setRestoreError(error);
+          setStatus('unreachable');
+        }
+      });
     return () => {
       cancelled = true;
     };
@@ -59,6 +72,12 @@ export function AuthProvider({ children }) {
       user,
       status,
       isAuthenticated: status === 'authenticated',
+      restoreError,
+      /** Try restoring the session again after the server was unreachable. */
+      retry: () => {
+        setRestoreError(null);
+        setStatus('checking');
+      },
       login: async (credentials) => startSession(await authApi.login(credentials)),
       register: async (details) => startSession(await authApi.register(details)),
       /** Saves profile/plan settings and updates every component reading `user`. */
@@ -69,7 +88,7 @@ export function AuthProvider({ children }) {
       },
       logout,
     }),
-    [user, status, startSession, logout]
+    [user, status, restoreError, startSession, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
