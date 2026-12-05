@@ -1,6 +1,6 @@
 # Sprint history and user stories
 
-This is the record of every StudySync user story: what was promised, what shipped, and what changed along the way. It matches the [Jira board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog). The **completion notes** below are written to be pasted into each Jira story when it is closed (see [Updating Jira](#updating-jira)).
+This is the record of every StudySync user story: what was promised, what shipped, and what changed along the way. It matches the [Jira board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog). The same **completion notes** are posted as comments on each Jira story (see [Jira status](#jira-status)).
 
 | Story | Title | Sprint | Status |
 |---|---|---|---|
@@ -8,16 +8,33 @@ This is the record of every StudySync user story: what was promised, what shippe
 | SSS-2 | Log in and stay logged in | 1 | ✅ Done |
 | SSS-3 | Manage my courses | 1 | ✅ Done |
 | SSS-4 | Manage tasks with due dates and estimated hours | 1 | ✅ Done |
-| SSS-5 | Automatic study plan | 3 | ✅ Done |
-| SSS-6 | Weekly calendar | 3 | ✅ Done |
+| SSS-5 | Automatic study plan | 2 | ✅ Done |
+| SSS-6 | Weekly calendar | 2 | ✅ Done |
 | SSS-7 | Google Calendar sync | — | ⏸ Moved to backlog |
-| SSS-8 | Focus timer | 3 | ✅ Done |
+| SSS-8 | Focus timer | 2 | ✅ Done |
 | SSS-9 | Email reminders | — | ⏸ Moved to backlog |
 | SSS-10 | Progress charts | 3 | ✅ Done |
 
 Sprint 3 also included three pieces of non-feature work tracked on the board: **testing**, **CI/CD and production readiness**, and **documentation** (bottom of this page).
 
 ---
+
+## Jira key mapping
+
+The branches and commits in this repo use working keys SSS-1 to SSS-10, assigned before the backlog was rebuilt in Jira. Each one matches a Jira story, and each Jira story has a comment that links to its commits.
+
+| Repo key | Jira story | Status in Jira |
+|---|---|---|
+| SSS-1 | [SSS-68](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-68) Create an account | Done |
+| SSS-2 | [SSS-69](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-69) Log in and stay logged in | Done |
+| SSS-3 | [SSS-70](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-70) Manage courses | Done |
+| SSS-4 | [SSS-71](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-71) Manage tasks | Done |
+| SSS-5 | [SSS-72](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-72) Automatic study plan | Done |
+| SSS-6 | [SSS-73](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-73) Weekly calendar | Done |
+| SSS-7 | [SSS-74](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-74) Google Calendar sync | Not done (backlog) |
+| SSS-8 | [SSS-75](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-75) Focus timer | Done |
+| SSS-9 | [SSS-76](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-76) Email reminders | Not done (backlog) |
+| SSS-10 | [SSS-77](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-77) Progress charts | Done |
 
 ## Sprint 1: accounts, courses and tasks (MVP)
 
@@ -55,7 +72,9 @@ Sprint 3 also included three pieces of non-feature work tracked on the board: **
 
 ---
 
-## Sprint 3: planning, focus and progress
+## Sprints 2 and 3: planning, focus and progress
+
+Sprint 2 (16–29 Nov) delivered SSS-5, SSS-6 and SSS-8. Sprint 3 (30 Nov–6 Dec) delivered SSS-10 plus the testing, CI/CD and documentation work below.
 
 ### SSS-5 Automatic study plan
 *As a student, I want my study hours planned for me day by day so that I start early instead of cramming.*
@@ -110,12 +129,11 @@ Sprint 3 also included three pieces of non-feature work tracked on the board: **
 
 ---
 
-## Updating Jira
+## Jira status
 
-For each story above, in Jira:
+The [SSS board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog) is up to date:
 
-1. Move it to **Done** (SSS-7 and SSS-9 go back to the **Backlog**, not Done).
-2. Paste its **Completion notes** and **Variations** into a comment.
-3. For SSS-7 and SSS-9, paste the *Why* from the table above.
-4. Complete Sprint 3 on the board (*Complete sprint*) and move anything left over to the backlog.
-5. *Project settings → People → Add people*: add your instructor so they can see the board.
+- Every completed story is **Done**, with a comment holding its completion notes, implementation variations, tests and pull request.
+- SSS-74 (Google Calendar sync) and SSS-76 (email reminders) are in the **backlog**, each with a comment explaining why it wasn't completed.
+- Stories are grouped into three sprints: *Sprint 1 - Core Functionality (MVP)*, *Sprint 2 - Feature Development* and *Sprint 3 - Testing and Deployment*.
+- The instructor has access to the project.
