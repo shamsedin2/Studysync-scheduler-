@@ -46,7 +46,7 @@ The work was split into six branches, each built on top of the previous one in s
 | 5 | `feature/SSS-3-SSS-4-courses-tasks-ui` | Dashboard, courses and tasks screens | 6 |
 | 6 | `docs/readme-architecture` | README and docs | 1 |
 
-The pull request description for each branch is in [`docs/pull-requests/`](pull-requests/).
+The pull request description for each branch is in [`docs/pull-requests/`](pull-requests/). The repo keys SSS-1 to SSS-4 correspond to the Jira stories SSS-68 to SSS-71; see the mapping table in the [README](../README.md#agile-process-and-jira-traceability).
 
 ```bash
 git log --graph --oneline --all

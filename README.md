@@ -6,9 +6,10 @@ StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Expr
 
 | | |
 |---|---|
-| **Live app** | `https://<your-vercel-app>.vercel.app` ← replace after deploying ([guide](docs/DEPLOYMENT.md)) |
-| **API** | `https://<your-render-service>.onrender.com/api/health` |
-| **Jira board** | [SSS backlog & sprint board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog) |
+| **Live app** | [studysync-scheduler.vercel.app](https://studysync-scheduler.vercel.app) |
+| **API** | Express API on Render (health check: `/api/health`, see the [deployment guide](docs/DEPLOYMENT.md)) |
+| **Jira board** | [SSS backlog & sprint board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog) · Sprint 1: *StudySync Sprint 1 - Core Functionality (MVP)* |
+| **Pull requests** | [All pull requests](https://github.com/shamsedin2/Studysync-scheduler-/pulls?q=is%3Apr) |
 | **Author** | Shamseldin Adam, Holy Family University |
 
 ![Dashboard](docs/screenshots/dashboard.png)
@@ -18,6 +19,7 @@ StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Expr
 ## Contents
 
 1. [Sprint 1 features](#sprint-1-features)
+   - [Agile process and Jira traceability](#agile-process-and-jira-traceability)
 2. [Screenshots](#screenshots)
 3. [Tech stack](#tech-stack)
 4. [Architecture & design patterns](#architecture--design-patterns)
@@ -37,12 +39,12 @@ StudySync Scheduler (SSS) is a full-stack web app built with React, Node.js/Expr
 
 Sprint goal: *a student can sign up, log in, and manage courses and tasks in a deployed app.*
 
-| Story | Feature | Acceptance criteria met |
+| Jira story (repo key) | Feature | Acceptance criteria met |
 |---|---|---|
-| **SSS-1** | Create an account | Email + 8-character password creates an account and opens the dashboard · duplicate emails rejected with a clear message · passwords hashed with bcrypt |
-| **SSS-2** | Log in and stay logged in | Valid credentials return a JWT and load the dashboard · wrong credentials show one generic error that does not reveal which field was wrong · session lasts 7 days unless you log out |
-| **SSS-3** | Manage courses | Create, edit and delete courses with name, color and credit hours · courses appear on the dashboard and as a filter on the task list |
-| **SSS-4** | Manage tasks | Create tasks with title, course, type, due date, priority and estimated hours · tasks listed in due-date order and can be marked complete · required fields validated before saving |
+| **[SSS-68](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-68)** (SSS-1) | Create an account | Email + 8-character password creates an account and opens the dashboard · duplicate emails rejected with a clear message · passwords hashed with bcrypt |
+| **[SSS-69](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-69)** (SSS-2) | Log in and stay logged in | Valid credentials return a JWT and load the dashboard · wrong credentials show one generic error that does not reveal which field was wrong · session lasts 7 days unless you log out |
+| **[SSS-70](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-70)** (SSS-3) | Manage courses | Create, edit and delete courses with name, color and credit hours · courses appear on the dashboard and as a filter on the task list |
+| **[SSS-71](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-71)** (SSS-4) | Manage tasks | Create tasks with title, course, type, due date, priority and estimated hours · tasks listed in due-date order and can be marked complete · required fields validated before saving |
 
 Also included:
 
@@ -50,6 +52,21 @@ Also included:
 - **Responsive and accessible**: works from 360 px phones to desktop, with keyboard navigation, visible focus, labelled form errors and support for reduced motion
 - **Security**: bcrypt, JWT, Helmet headers, a restricted CORS origin, rate-limited login, server-side validation, and users can only ever see their own data
 - **Soft delete**: deleted courses and tasks are marked, not erased, so they can be recovered
+
+### Agile process and Jira traceability
+
+Sprint 1 ran as the Jira sprint **StudySync Sprint 1 - Core Functionality (MVP)** (12–15 Nov 2026) on the [SSS board](https://holyfamily-team-b9c5ga15.atlassian.net/jira/software/projects/SSS/boards/36/backlog), with the sprint goal above. All four stories are **Done**.
+
+The branch names and commit messages in this repo use the working keys **SSS-1 to SSS-4**, which were assigned before the backlog was rebuilt in Jira. The table below maps each one to its Jira story. Each Jira story also has a comment linking to the commits that implemented it.
+
+| Repo key | Jira story | Branches | Pull requests |
+|---|---|---|---|
+| SSS-1 | [SSS-68](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-68) Create an account | `feature/SSS-1-SSS-2-authentication`, `feature/SSS-1-SSS-2-auth-ui` | [01](docs/pull-requests/01-SSS-1-SSS-2-authentication.md), [04](docs/pull-requests/04-SSS-1-SSS-2-auth-ui.md) |
+| SSS-2 | [SSS-69](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-69) Log in and stay logged in | `feature/SSS-1-SSS-2-authentication`, `feature/SSS-1-SSS-2-auth-ui` | [01](docs/pull-requests/01-SSS-1-SSS-2-authentication.md), [04](docs/pull-requests/04-SSS-1-SSS-2-auth-ui.md) |
+| SSS-3 | [SSS-70](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-70) Manage courses | `feature/SSS-3-course-management`, `feature/SSS-3-SSS-4-courses-tasks-ui` | [02](docs/pull-requests/02-SSS-3-course-management.md), [05](docs/pull-requests/05-SSS-3-SSS-4-courses-tasks-ui.md) |
+| SSS-4 | [SSS-71](https://holyfamily-team-b9c5ga15.atlassian.net/browse/SSS-71) Manage tasks | `feature/SSS-4-task-management`, `feature/SSS-3-SSS-4-courses-tasks-ui` | [03](docs/pull-requests/03-SSS-4-task-management.md), [05](docs/pull-requests/05-SSS-3-SSS-4-courses-tasks-ui.md) |
+
+From Sprint 2 on, branches and commits use the Jira keys directly (for example `feature/SSS-72-study-plan`), so the Jira development panel links them automatically once the GitHub for Jira app is connected.
 
 ## Screenshots
 
