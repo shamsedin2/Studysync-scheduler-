@@ -3,8 +3,5 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://studysync-api-rcyz.onrender.com/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
-  ],
-  "git": {
-    "deploymentEnabled": { "main": false }
-  }
+  ]
 }
